@@ -1,0 +1,17 @@
+{
+  "name": "Snowynight inc — Developer Data & Code Converters",
+  "short_name": "Snowynight DevTools",
+  "description": "100% client-side developer utilities for JSON, C# DTO, Unreal Engine USTRUCT, and YAML conversion by Snowynight inc.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

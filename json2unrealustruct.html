@@ -3,7 +3,98 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JSON → Unreal Engine USTRUCT 변환기</title>
+  <title>JSON → Unreal Engine 5 USTRUCT 생성기 (C++ FJsonObjectConverter) | Snowynight inc</title>
+  <meta name="description" content="HTTP API JSON 응답을 언리얼 엔진 5(UE5) C++ USTRUCT 및 UPROPERTY 헤더(.h) 코드로 즉시 변환하세요. FJsonObjectConverter 파싱 스니펫과 하위 구조체 의존성 역순 정렬을 지원합니다." />
+  <meta name="keywords" content="JSON to USTRUCT, Unreal Engine 5 JSON, UE5 USTRUCT 생성기, FJsonObjectConverter, UPROPERTY JsonName, 언리얼 C++ HTTP JSON 파싱, Snowynight inc" />
+  <meta name="author" content="Snowynight inc" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <link rel="canonical" href="https://devtools.syncnet.dev/json2unrealustruct.html" />
+  <link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/json2unrealustruct.html" />
+  <link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/json2unrealustruct.html" />
+  <link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/json2unrealustruct.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Snowynight inc" />
+  <meta property="og:title" content="JSON → Unreal Engine USTRUCT 생성기 | Snowynight inc" />
+  <meta property="og:description" content="JSON 페이로드를 UE5 C++ USTRUCT·UPROPERTY 헤더 및 FJsonObjectConverter 파싱 코드로 자동 변환합니다." />
+  <meta property="og:url" content="https://devtools.syncnet.dev/json2unrealustruct.html" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="JSON → Unreal Engine USTRUCT 생성기 | Snowynight inc" />
+  <meta name="twitter:description" content="HTTP JSON 응답에서 언리얼 엔진 C++ USTRUCT 헤더(.h)를 즉시 생성하는 무료 개발 도구." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "JSON → Unreal Engine USTRUCT 생성기",
+        "url": "https://devtools.syncnet.dev/json2unrealustruct.html",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "ko",
+        "description": "HTTP API JSON 응답을 언리얼 엔진 C++ FJsonObjectConverter로 파싱 가능한 USTRUCT 및 UPROPERTY 헤더 코드로 변환합니다.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "Snowynight inc",
+          "url": "https://devtools.syncnet.dev/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "홈",
+            "item": "https://devtools.syncnet.dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "JSON → Unreal Engine USTRUCT 생성기",
+            "item": "https://devtools.syncnet.dev/json2unrealustruct.html"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "언리얼 엔진에서 FJsonObjectConverter를 사용하려면 Build.cs에 어떤 모듈을 추가해야 하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "프로젝트의 *.Build.cs 파일 내 PublicDependencyModuleNames 또는 PrivateDependencyModuleNames에 \"HTTP\", \"Json\", \"JsonUtilities\" 세 가지 모듈을 추가하고 #include \"JsonObjectConverter.h\"를 포함하면 바로 사용할 수 있습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "중첩된 JSON 객체의 C++ 전방 선언(Forward Declaration) 문제를 어떻게 해결하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "언리얼 헤더 툴(UHT)과 C++ 컴파일러가 전방 선언 없이 바로 빌드할 수 있도록 하위 자식 USTRUCT부터 상위 부모 USTRUCT 순서(Post-order 의존성 역순)로 헤더 코드를 자동 정렬해 생성합니다."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <style>
     :root {
       --bg: #0f172a;
@@ -17,19 +108,24 @@
       --success: #4ade80;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      height: 100vh;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
+      line-height: 1.6;
+    }
+
+    .workspace {
+      height: 88vh;
+      min-height: 580px;
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid var(--border);
     }
 
     header {
@@ -68,18 +164,21 @@
       transition: all 0.15s ease;
     }
 
-    .back-link:hover {
-      color: var(--accent);
-      border-color: var(--accent);
-    }
+    .back-link:hover { color: var(--accent); border-color: var(--accent); }
 
-    .title {
+    h1.title {
       font-size: 1.15rem;
       font-weight: 700;
       color: var(--accent);
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .lang-switcher {
@@ -95,25 +194,18 @@
     .lang-btn {
       background: transparent;
       color: var(--muted);
-      border: none;
+      text-decoration: none;
       border-radius: 999px;
       padding: 4px 10px;
       font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.03em;
-      cursor: pointer;
       transition: all 0.15s ease;
+      line-height: 1.3;
     }
 
-    .lang-btn:hover {
-      color: var(--text);
-      border-color: transparent;
-    }
-
-    .lang-btn.active {
-      background-color: var(--accent);
-      color: #0f172a;
-    }
+    .lang-btn:hover { color: var(--text); }
+    .lang-btn.active { background-color: var(--accent); color: #0f172a; }
 
     .controls {
       display: flex;
@@ -123,11 +215,7 @@
       font-size: 0.85rem;
     }
 
-    .control-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .control-group { display: flex; align-items: center; gap: 6px; }
 
     input[type="text"], select {
       background-color: var(--bg);
@@ -139,9 +227,7 @@
       outline: none;
     }
 
-    input[type="text"]:focus, select:focus {
-      border-color: var(--accent);
-    }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
 
     label {
       display: flex;
@@ -152,9 +238,7 @@
       user-select: none;
     }
 
-    label:hover {
-      color: var(--text);
-    }
+    label:hover { color: var(--text); }
 
     .toolbar {
       padding: 10px 20px;
@@ -167,11 +251,7 @@
       gap: 10px;
     }
 
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
 
     button {
       background-color: var(--panel);
@@ -185,10 +265,7 @@
       transition: all 0.15s ease;
     }
 
-    button:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
 
     button.primary {
       background-color: var(--accent);
@@ -202,20 +279,11 @@
       color: #fff;
     }
 
-    .status {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
+    .status { font-size: 0.85rem; color: var(--muted); }
+    .status.error { color: var(--error); }
+    .status.success { color: var(--success); }
 
-    .status.error {
-      color: var(--error);
-    }
-
-    .status.success {
-      color: var(--success);
-    }
-
-    main {
+    .editor-grid {
       flex: 1;
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -243,15 +311,8 @@
       color: var(--muted);
     }
 
-    .pane-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .pane-actions button {
-      padding: 3px 9px;
-      font-size: 0.78rem;
-    }
+    .pane-actions { display: flex; gap: 8px; }
+    .pane-actions button { padding: 3px 9px; font-size: 0.78rem; }
 
     textarea {
       flex: 1;
@@ -268,8 +329,73 @@
       tab-size: 4;
     }
 
+    .seo-section {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 24px 48px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .seo-card {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+    }
+
+    .seo-card h2 { font-size: 1.2rem; color: var(--text); margin-bottom: 12px; }
+    .seo-card h3 { font-size: 1rem; color: var(--accent); margin: 16px 0 6px; }
+    .seo-card p, .seo-card li { font-size: 0.92rem; color: var(--muted); }
+    .seo-card ul { padding-left: 20px; display: grid; gap: 6px; }
+    .seo-card code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      color: #e2e8f0;
+      background-color: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.84rem;
+    }
+
+    .related-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .related-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .related-links a:hover { border-color: var(--accent); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--panel);
+      padding: 20px 24px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--accent); }
+
     @media (max-width: 900px) {
-      main {
+      .workspace { height: auto; min-height: 780px; }
+      .editor-grid {
         grid-template-columns: 1fr;
         grid-template-rows: 1fr 1fr;
       }
@@ -277,166 +403,131 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-top">
-      <div class="title-group">
-        <a href="index.html" class="back-link" data-i18n="nav.back" data-i18n-title="nav.backTitle" title="홈으로">← StructHub</a>
-        <div class="title" data-i18n="header.title">JSON → Unreal Engine USTRUCT 생성기</div>
+  <div class="workspace">
+    <header>
+      <div class="header-top">
+        <div class="title-group">
+          <a href="index.html" class="back-link" title="홈으로 돌아가기">← Snowynight inc</a>
+          <h1 class="title">JSON → Unreal Engine USTRUCT 생성기</h1>
+        </div>
+        <div class="header-actions">
+          <a href="https://github.com/jun92/dev-tool-hub" class="back-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <nav class="lang-switcher" aria-label="언어 선택">
+            <a href="json2unrealustruct.html" class="lang-btn active" aria-current="page" hreflang="ko">KO</a>
+            <a href="en/json2unrealustruct.html" class="lang-btn" hreflang="en">EN</a>
+          </nav>
+        </div>
       </div>
-      <div class="lang-switcher" role="group" data-i18n-aria-label="nav.langSwitcherLabel" aria-label="언어 선택">
-        <button type="button" class="lang-btn" data-lang-btn="ko" aria-pressed="true">KO</button>
-        <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="false">EN</button>
+      <div class="controls">
+        <div class="control-group">
+          <span style="color: var(--muted);">루트 구조체명:</span>
+          <input type="text" id="rootStructName" value="FApiResponse" style="width: 140px;" />
+        </div>
+        <div class="control-group">
+          <span style="color: var(--muted);">헤더 파일명:</span>
+          <input type="text" id="headerFileName" value="ApiModels" style="width: 120px;" />
+        </div>
+        <div class="control-group">
+          <span style="color: var(--muted);">API 매크로:</span>
+          <input type="text" id="apiMacro" placeholder="예: MYGAME_API" style="width: 125px;" />
+        </div>
+        <label>
+          <input type="checkbox" id="useBlueprintType" checked />
+          <span>BlueprintType</span>
+        </label>
+        <label>
+          <input type="checkbox" id="useBlueprintReadWrite" checked />
+          <span>BlueprintReadWrite</span>
+        </label>
+        <label>
+          <input type="checkbox" id="useDoubleForFloat" checked />
+          <span>UE5 double 사용 (체크 해제 시 float)</span>
+        </label>
+        <label>
+          <input type="checkbox" id="includeHelperCode" checked />
+          <span>FJsonObjectConverter 파싱 예제 주석 포함</span>
+        </label>
       </div>
-    </div>
-    <div class="controls">
-      <div class="control-group">
-        <span style="color: var(--muted);" data-i18n="controls.rootStruct">루트 구조체명:</span>
-        <input type="text" id="rootStructName" value="FApiResponse" style="width: 140px;" />
-      </div>
-      <div class="control-group">
-        <span style="color: var(--muted);" data-i18n="controls.headerFile">헤더 파일명:</span>
-        <input type="text" id="headerFileName" value="ApiModels" style="width: 120px;" />
-      </div>
-      <div class="control-group">
-        <span style="color: var(--muted);" data-i18n="controls.apiMacro">API 매크로:</span>
-        <input
-          type="text"
-          id="apiMacro"
-          data-i18n-placeholder="placeholders.apiMacro"
-          placeholder="예: MYGAME_API"
-          style="width: 125px;"
-        />
-      </div>
-      <label>
-        <input type="checkbox" id="useBlueprintType" checked />
-        <span>BlueprintType</span>
-      </label>
-      <label>
-        <input type="checkbox" id="useBlueprintReadWrite" checked />
-        <span>BlueprintReadWrite</span>
-      </label>
-      <label>
-        <input type="checkbox" id="useDoubleForFloat" checked />
-        <span data-i18n="controls.useDouble">UE5 double 사용 (체크 해제 시 float)</span>
-      </label>
-      <label>
-        <input type="checkbox" id="includeHelperCode" checked />
-        <span data-i18n="controls.includeHelper">FJsonObjectConverter 파싱 예제 주석 포함</span>
-      </label>
-    </div>
-  </header>
+    </header>
 
-  <div class="toolbar">
-    <div class="btn-group">
-      <button class="primary" onclick="convertJsonToUStruct()" data-i18n="actions.convert">JSON → USTRUCT 변환</button>
-      <button onclick="loadSample()" data-i18n="actions.loadSample">HTTP 응답 예제 불러오기</button>
+    <div class="toolbar">
+      <div class="btn-group">
+        <button class="primary" onclick="convertJsonToUStruct()">JSON → USTRUCT 변환</button>
+        <button onclick="loadSample()">HTTP 응답 예제 불러오기</button>
+      </div>
+      <div id="statusMsg" class="status">준비 완료</div>
     </div>
-    <div id="statusMsg" class="status" data-i18n="status.ready">준비 완료</div>
+
+    <main class="editor-grid">
+      <section class="pane">
+        <div class="pane-header">
+          <span>JSON Payload (HTTP Response / Request)</span>
+          <div class="pane-actions">
+            <button onclick="formatJson()">포맷팅</button>
+            <button onclick="copyText('jsonInput')">복사</button>
+          </div>
+        </div>
+        <textarea id="jsonInput" spellcheck="false" aria-label="HTTP JSON 입력" placeholder="여기에 HTTP API JSON 응답을 입력하세요..."></textarea>
+      </section>
+
+      <section class="pane">
+        <div class="pane-header">
+          <span>Unreal Engine C++ Header (.h)</span>
+          <div class="pane-actions">
+            <button onclick="copyText('cppOutput')">복사</button>
+          </div>
+        </div>
+        <textarea id="cppOutput" spellcheck="false" readonly aria-label="생성된 Unreal C++ 헤더" placeholder="생성된 USTRUCT C++ 헤더 코드가 여기에 표시됩니다..."></textarea>
+      </section>
+    </main>
   </div>
 
-  <main>
-    <section class="pane">
-      <div class="pane-header">
-        <span>JSON Payload (HTTP Response / Request)</span>
-        <div class="pane-actions">
-          <button onclick="formatJson()" data-i18n="actions.format">포맷팅</button>
-          <button onclick="copyText('jsonInput')" data-i18n="actions.copy">복사</button>
-        </div>
-      </div>
-      <textarea
-        id="jsonInput"
-        spellcheck="false"
-        data-i18n-placeholder="placeholders.json"
-        placeholder="여기에 HTTP API JSON 응답을 입력하세요..."
-      ></textarea>
+  <article class="seo-section">
+    <section class="seo-card">
+      <h2>Unreal Engine 5 C++ USTRUCT 자동 생성기 특징</h2>
+      <ul>
+        <li><strong>언리얼 코딩 컨벤션 준수:</strong> 모든 구조체명에 자동으로 <code>F</code> 접두사를 보장하고, <code>#include "*.generated.h"</code> 및 기본값 초기화(<code>= 0</code>, <code>= false</code>, <code>= 0.0</code>)를 포함합니다.</li>
+        <li><strong>의존성 역순(Post-order) 구조체 배치:</strong> C++ 및 Unreal Header Tool(UHT)에서 하위 구조체가 상위 구조체보다 먼저 선언되어야 하는 규칙에 맞춰 자식 <code>USTRUCT</code>부터 자동 정렬합니다.</li>
+        <li><strong>UE5 자료형 자동 매핑:</strong> <code>bool</code>, <code>int32</code>, <code>int64</code>, <code>double</code>/<code>float</code>, <code>FString</code>, ISO-8601 문자열에 대한 <code>FDateTime</code>, 배열 <code>TArray&lt;T&gt;</code> 및 <code>meta = (JsonName = "...")</code> 메타데이터를 생성합니다.</li>
+        <li><strong>즉시 사용 가능한 HttpModule 스니펫:</strong> <code>FJsonObjectConverter::JsonObjectStringToUStruct</code> 및 배열 루트용 <code>JsonArrayStringToUStruct</code> 콜백 예제 코드를 함께 제공합니다.</li>
+      </ul>
     </section>
 
-    <section class="pane">
-      <div class="pane-header">
-        <span>Unreal Engine C++ Header (.h)</span>
-        <div class="pane-actions">
-          <button onclick="copyText('cppOutput')" data-i18n="actions.copy">복사</button>
-        </div>
+    <section class="seo-card">
+      <h2>언리얼 프로젝트 적용 가이드 &amp; FAQ</h2>
+      <h3>Build.cs에 어떤 모듈을 추가해야 하나요?</h3>
+      <p>프로젝트의 <code>*.Build.cs</code> 파일 내 의존성 목록에 <code>"HTTP"</code>, <code>"Json"</code>, <code>"JsonUtilities"</code> 모듈을 추가하고 C++ 소스에서 <code>#include "JsonObjectConverter.h"</code>를 인클루드하면 바로 직렬화/역직렬화가 동작합니다.</p>
+
+      <h3>비공개 게임 서버 패킷 구조를 입력해도 안전한가요?</h3>
+      <p>네. 변환 작업 전체가 브라우저 내부 메모리에서만 수행되며 외부 네트워크 전송이 전혀 발생하지 않습니다.</p>
+
+      <h3>함께 사용하면 좋은 변환 도구</h3>
+      <div class="related-links">
+        <a href="json2csharp.html">JSON ⇄ C# DTO 양방향 변환기 →</a>
+        <a href="json2yml.html">YAML ⇄ JSON 양방향 변환기 →</a>
+        <a href="index.html">전체 개발자 도구 보기 →</a>
       </div>
-      <textarea
-        id="cppOutput"
-        spellcheck="false"
-        readonly
-        data-i18n-placeholder="placeholders.cpp"
-        placeholder="생성된 USTRUCT C++ 헤더 코드가 여기에 표시됩니다..."
-      ></textarea>
     </section>
-  </main>
+  </article>
+
+  <footer>
+    <div class="footer-inner">
+      <div>© 2026 Snowynight inc. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="index.html">홈</a>
+        <a href="about.html">소개</a>
+        <a href="privacy.html">개인정보처리방침</a>
+        <a href="https://github.com/jun92/dev-tool-hub" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="en/json2unrealustruct.html" hreflang="en">English</a>
+      </div>
+    </div>
+  </footer>
 
   <script src="i18n.js"></script>
   <script>
-    const PAGE_I18N = {
-      ko: {
-        "meta.title": "JSON → Unreal Engine USTRUCT 변환기 — StructHub",
-        "nav.back": "← StructHub",
-        "nav.backTitle": "홈으로 돌아가기",
-        "nav.langSwitcherLabel": "언어 선택",
-        "header.title": "JSON → Unreal Engine USTRUCT 생성기",
-        "controls.rootStruct": "루트 구조체명:",
-        "controls.headerFile": "헤더 파일명:",
-        "controls.apiMacro": "API 매크로:",
-        "controls.useDouble": "UE5 double 사용 (체크 해제 시 float)",
-        "controls.includeHelper": "FJsonObjectConverter 파싱 예제 주석 포함",
-        "actions.convert": "JSON → USTRUCT 변환",
-        "actions.loadSample": "HTTP 응답 예제 불러오기",
-        "actions.format": "포맷팅",
-        "actions.copy": "복사",
-        "placeholders.apiMacro": "예: MYGAME_API",
-        "placeholders.json": "여기에 HTTP API JSON 응답을 입력하세요...",
-        "placeholders.cpp": "생성된 USTRUCT C++ 헤더 코드가 여기에 표시됩니다...",
-        "status.ready": "준비 완료",
-        "status.jsonEmpty": "JSON 입력란이 비어 있습니다.",
-        "status.jsonParseError": "JSON 파싱 오류: {msg}",
-        "status.jsonRootInvalid": "루트 JSON은 객체({}) 또는 객체 배열([])이어야 합니다.",
-        "status.convertSuccess": "USTRUCT 생성 완료 ({count}개 구조체, 의존성 역순 정렬됨)",
-        "status.formatSuccess": "JSON 포맷팅 완료",
-        "status.formatError": "포맷팅 실패: {msg}",
-        "status.copied": "클립보드에 복사되었습니다.",
-        "code.nullFallback": "// 주의: 원본 JSON 값이 null이어서 기본 타입(FString)으로 추론되었습니다.",
-        "code.helperTitle": "[참고] HttpModule + JsonUtilities 파싱 스니펫 (Build.cs에 \"HTTP\", \"Json\", \"JsonUtilities\" 추가)",
-        "code.useOutData": "// OutData 사용"
-      },
-      en: {
-        "meta.title": "JSON → Unreal Engine USTRUCT Converter — StructHub",
-        "nav.back": "← StructHub",
-        "nav.backTitle": "Back to Home",
-        "nav.langSwitcherLabel": "Language selector",
-        "header.title": "JSON → Unreal Engine USTRUCT Generator",
-        "controls.rootStruct": "Root Struct:",
-        "controls.headerFile": "Header File:",
-        "controls.apiMacro": "API Macro:",
-        "controls.useDouble": "Use UE5 double (float if unchecked)",
-        "controls.includeHelper": "Include FJsonObjectConverter parsing snippet",
-        "actions.convert": "Convert JSON → USTRUCT",
-        "actions.loadSample": "Load HTTP Sample",
-        "actions.format": "Format",
-        "actions.copy": "Copy",
-        "placeholders.apiMacro": "e.g., MYGAME_API",
-        "placeholders.json": "Enter HTTP API JSON response here...",
-        "placeholders.cpp": "Generated USTRUCT C++ header code will appear here...",
-        "status.ready": "Ready",
-        "status.jsonEmpty": "JSON input is empty.",
-        "status.jsonParseError": "JSON parse error: {msg}",
-        "status.jsonRootInvalid": "Root JSON must be an object ({}) or an array of objects ([]).",
-        "status.convertSuccess": "Generated {count} {unit} (sorted in dependency order)",
-        "status.formatSuccess": "JSON formatted",
-        "status.formatError": "Format failed: {msg}",
-        "status.copied": "Copied to clipboard.",
-        "code.nullFallback": "// Note: Original JSON value was null, so it defaulted to FString.",
-        "code.helperTitle": "[Note] HttpModule + JsonUtilities parsing snippet (add \"HTTP\", \"Json\", \"JsonUtilities\" to Build.cs)",
-        "code.useOutData": "// Use OutData"
-      }
-    };
-
     const jsonEl = document.getElementById("jsonInput");
     const cppEl = document.getElementById("cppOutput");
     const statusEl = document.getElementById("statusMsg");
-    let lastStatus = { key: "status.ready", params: null, type: "normal" };
 
     const CPP_KEYWORDS = new Set([
       "alignas", "alignof", "and", "and_eq", "asm", "auto", "bitand", "bitor", "bool", "break",
@@ -452,13 +543,8 @@
       "virtual", "void", "volatile", "wchar_t", "while", "xor", "xor_eq"
     ]);
 
-    function setStatus(key, params = null, type = "normal") {
-      lastStatus = { key, params, type };
-      const resolvedParams = params && typeof params === "object" ? { ...params } : null;
-      if (resolvedParams && typeof resolvedParams.count === "number") {
-        resolvedParams.unit = resolvedParams.count === 1 ? "USTRUCT" : "USTRUCTs";
-      }
-      statusEl.textContent = SiteI18n.t(key, resolvedParams);
+    function setStatus(msg, type = "normal") {
+      statusEl.textContent = msg;
       statusEl.className = "status " + (type !== "normal" ? type : "");
     }
 
@@ -490,11 +576,10 @@
       return name + "Item";
     }
 
-    function convertJsonToUStruct(options = {}) {
-      const silentStatus = Boolean(options && options.silentStatus);
+    function convertJsonToUStruct() {
       const raw = jsonEl.value.trim();
       if (!raw) {
-        if (!silentStatus) setStatus("status.jsonEmpty", null, "error");
+        setStatus("JSON 입력란이 비어 있습니다.", "error");
         return;
       }
 
@@ -502,7 +587,7 @@
       try {
         parsed = JSON.parse(raw);
       } catch (e) {
-        if (!silentStatus) setStatus("status.jsonParseError", { msg: e.message }, "error");
+        setStatus("JSON 파싱 오류: " + e.message, "error");
         return;
       }
 
@@ -515,7 +600,6 @@
       const useDouble = document.getElementById("useDoubleForFloat").checked;
       const includeHelper = document.getElementById("includeHelperCode").checked;
 
-      // C++에서는 하위 구조체가 상위 구조체보다 먼저 선언되어야 하므로 post-order로 수집
       const orderedStructs = [];
       const usedStructNames = new Set();
 
@@ -538,13 +622,8 @@
       }
 
       function inferUeType(value, propNameHint) {
-        if (value === null || value === undefined) {
-          // FJsonObjectConverter에서 매핑 실패를 피하기 위한 안전 기본 타입
-          return "FString";
-        }
-        if (typeof value === "boolean") {
-          return "bool";
-        }
+        if (value === null || value === undefined) return "FString";
+        if (typeof value === "boolean") return "bool";
         if (typeof value === "number") {
           if (Number.isInteger(value)) {
             return (value > 2147483647 || value < -2147483648) ? "int64" : "int32";
@@ -552,30 +631,20 @@
           return useDouble ? "double" : "float";
         }
         if (typeof value === "string") {
-          // ISO 8601 DateTime 감지 (FJsonObjectConverter는 ISO8601 문자열을 FDateTime으로 자동 파싱)
-          if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value)) {
-            return "FDateTime";
-          }
-          // FGuid는 하이픈 형식에 따라 파싱 이슈가 발생할 수 있어 FString이 범용적으로 안전함
+          if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value)) return "FDateTime";
           return "FString";
         }
         if (Array.isArray(value)) {
-          if (value.length === 0) {
-            return "TArray<FString>";
-          }
+          if (value.length === 0) return "TArray<FString>";
           const nonNullItems = value.filter(v => v !== null && v !== undefined);
-          if (nonNullItems.length === 0) {
-            return "TArray<FString>";
-          }
+          if (nonNullItems.length === 0) return "TArray<FString>";
 
           const allObjects = nonNullItems.every(v => typeof v === "object" && !Array.isArray(v));
           if (allObjects) {
             const merged = {};
             for (const item of nonNullItems) {
               for (const [k, v] of Object.entries(item)) {
-                if (!(k in merged) || merged[k] === null) {
-                  merged[k] = v;
-                }
+                if (!(k in merged) || merged[k] === null) merged[k] = v;
               }
             }
             const itemStructName = getUniqueStructName(singularize(propNameHint));
@@ -596,20 +665,15 @@
 
       function buildStruct(obj, structName) {
         const fields = [];
-        const entries = Object.entries(obj);
-
-        for (const [jsonKey, val] of entries) {
+        for (const [jsonKey, val] of Object.entries(obj)) {
           const propName = toPascalCase(jsonKey);
           const ueType = inferUeType(val, propName);
-          const defaultInit = getDefaultValue(ueType);
-          const isNullFallback = (val === null || val === undefined);
-
           fields.push({
             jsonKey,
             propName,
             ueType,
-            defaultInit,
-            isNullFallback
+            defaultInit: getDefaultValue(ueType),
+            isNullFallback: (val === null || val === undefined)
           });
         }
 
@@ -621,8 +685,6 @@
         lines.push("");
 
         fields.forEach((f, idx) => {
-          // FJsonObjectConverter는 대소문자 구분 없이 JSON 키와 UPROPERTY 이름을 매칭하며,
-          // JsonName 메타데이터를 명시하면 직렬화/역직렬화 의도가 명확해집니다.
           const upropArgs = [];
           if (useBpRW) {
             upropArgs.push("EditAnywhere", "BlueprintReadWrite", `Category = "HTTP|DTO"`);
@@ -630,18 +692,15 @@
           upropArgs.push(`meta = (JsonName = "${f.jsonKey}")`);
 
           if (f.isNullFallback) {
-            lines.push(`\t${SiteI18n.t("code.nullFallback")}`);
+            lines.push(`\t// 주의: 원본 JSON 값이 null이어서 기본 타입(FString)으로 추론되었습니다.`);
           }
           lines.push(`\tUPROPERTY(${upropArgs.join(", ")})`);
           lines.push(`\t${f.ueType} ${f.propName}${f.defaultInit};`);
 
-          if (idx < fields.length - 1) {
-            lines.push("");
-          }
+          if (idx < fields.length - 1) lines.push("");
         });
 
         lines.push("};");
-        // 자식 구조체들이 먼저 push된 후 현재 부모 구조체가 push됨 (C++ 전방 선언 불필요)
         orderedStructs.push(lines.join("\n"));
       }
 
@@ -651,9 +710,7 @@
         for (const item of parsed) {
           if (item && typeof item === "object" && !Array.isArray(item)) {
             for (const [k, v] of Object.entries(item)) {
-              if (!(k in merged) || merged[k] === null) {
-                merged[k] = v;
-              }
+              if (!(k in merged) || merged[k] === null) merged[k] = v;
             }
           }
         }
@@ -661,7 +718,7 @@
       } else if (typeof parsed === "object" && parsed !== null) {
         buildStruct(parsed, rootStructName);
       } else {
-        if (!silentStatus) setStatus("status.jsonRootInvalid", null, "error");
+        setStatus("루트 JSON은 객체({}) 또는 객체 배열([])이어야 합니다.", "error");
         return;
       }
 
@@ -685,7 +742,7 @@
 
         finalOutput += `
 /* ============================================================================
- * ${SiteI18n.t("code.helperTitle")}
+ * [참고] HttpModule + JsonUtilities 파싱 스니펫 (Build.cs에 "HTTP", "Json", "JsonUtilities" 추가)
  * #include "JsonObjectConverter.h"
  *
  * void OnHttpResponseReceived(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bConnectedSuccessfully)
@@ -699,7 +756,7 @@
  *     ${targetStruct} OutData;
  *     if (${parseFunc})
  *     {
- *         ${SiteI18n.t("code.useOutData")}
+ *         // OutData 사용
  *     }
  * }
  * ============================================================================ */
@@ -707,18 +764,16 @@
       }
 
       cppEl.value = finalOutput;
-      if (!silentStatus) {
-        setStatus("status.convertSuccess", { count: orderedStructs.length }, "success");
-      }
+      setStatus(`USTRUCT 생성 완료 (${orderedStructs.length}개 구조체, 의존성 역순 정렬됨)`, "success");
     }
 
     function formatJson() {
       try {
         const obj = JSON.parse(jsonEl.value);
         jsonEl.value = JSON.stringify(obj, null, 2);
-        setStatus("status.formatSuccess", null, "success");
+        setStatus("JSON 포맷팅 완료", "success");
       } catch (e) {
-        setStatus("status.formatError", { msg: e.message }, "error");
+        setStatus("포맷팅 실패: " + e.message, "error");
       }
     }
 
@@ -727,11 +782,11 @@
       if (!el.value) return;
       try {
         await navigator.clipboard.writeText(el.value);
-        setStatus("status.copied", null, "success");
+        setStatus("클립보드에 복사되었습니다.", "success");
       } catch {
         el.select();
         document.execCommand("copy");
-        setStatus("status.copied", null, "success");
+        setStatus("클립보드에 복사되었습니다.", "success");
       }
     }
 
@@ -745,14 +800,8 @@
           spent: 250.5,
           balance: 1480.25,
           currencies: [
-            {
-              code: "GOLD",
-              amount: 50000
-            },
-            {
-              code: "GEM",
-              amount: 320
-            }
+            { code: "GOLD", amount: 50000 },
+            { code: "GEM", amount: 320 }
           ]
         },
         tags: ["ranked", "season_4"]
@@ -760,18 +809,6 @@
       jsonEl.value = JSON.stringify(sample, null, 2);
       convertJsonToUStruct();
     }
-
-    SiteI18n.init({
-      translations: PAGE_I18N,
-      onChange: () => {
-        if (cppEl.value.trim()) {
-          convertJsonToUStruct({ silentStatus: true });
-        }
-        if (lastStatus) {
-          setStatus(lastStatus.key, lastStatus.params, lastStatus.type);
-        }
-      }
-    });
 
     loadSample();
   </script>

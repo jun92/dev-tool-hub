@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <!-- Main Hub (KO / EN) -->
+  <url>
+    <loc>https://devtools.syncnet.dev/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://devtools.syncnet.dev/en/</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <!-- JSON <-> C# Converter (KO / EN) -->
+  <url>
+    <loc>https://devtools.syncnet.dev/json2csharp.html</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/json2csharp.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/json2csharp.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/json2csharp.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://devtools.syncnet.dev/en/json2csharp.html</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/json2csharp.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/json2csharp.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/json2csharp.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- JSON -> Unreal Engine USTRUCT Converter (KO / EN) -->
+  <url>
+    <loc>https://devtools.syncnet.dev/json2unrealustruct.html</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/json2unrealustruct.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/json2unrealustruct.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/json2unrealustruct.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://devtools.syncnet.dev/en/json2unrealustruct.html</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/json2unrealustruct.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/json2unrealustruct.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/json2unrealustruct.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- YAML <-> JSON Converter (KO / EN) -->
+  <url>
+    <loc>https://devtools.syncnet.dev/json2yml.html</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/json2yml.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/json2yml.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/json2yml.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://devtools.syncnet.dev/en/json2yml.html</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/json2yml.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/json2yml.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/json2yml.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- About & Privacy Pages (KO / EN) -->
+  <url>
+    <loc>https://devtools.syncnet.dev/about.html</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/about.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/about.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://devtools.syncnet.dev/en/about.html</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/about.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/about.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://devtools.syncnet.dev/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/privacy.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://devtools.syncnet.dev/en/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/privacy.html"/>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+</urlset>

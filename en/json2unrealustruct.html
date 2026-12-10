@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSON to Unreal Engine 5 USTRUCT Generator (C++ FJsonObjectConverter) | Snowynight inc</title>
+  <meta name="description" content="Convert HTTP API JSON payloads into Unreal Engine 5 (UE5) C++ USTRUCT and UPROPERTY header (.h) code ready for FJsonObjectConverter, sorted in dependency order." />
+  <meta name="keywords" content="JSON to USTRUCT, Unreal Engine 5 JSON to struct, UE5 FJsonObjectConverter generator, USTRUCT C++ generator, UPROPERTY JsonName, Unreal HTTP JSON parsing, Snowynight inc" />
+  <meta name="author" content="Snowynight inc" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="manifest" href="../site.webmanifest" />
+
+  <link rel="canonical" href="https://devtools.syncnet.dev/en/json2unrealustruct.html" />
+  <link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/json2unrealustruct.html" />
+  <link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/json2unrealustruct.html" />
+  <link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/json2unrealustruct.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Snowynight inc" />
+  <meta property="og:title" content="JSON to Unreal Engine 5 USTRUCT Generator | Snowynight inc" />
+  <meta property="og:description" content="Instantly generate UE5 C++ USTRUCT & UPROPERTY headers and FJsonObjectConverter parsing snippets from JSON responses." />
+  <meta property="og:url" content="https://devtools.syncnet.dev/en/json2unrealustruct.html" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="ko_KR" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="JSON to Unreal Engine 5 USTRUCT Generator | Snowynight inc" />
+  <meta name="twitter:description" content="Free client-side JSON to UE5 C++ USTRUCT header generator with FJsonObjectConverter snippets." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "JSON to Unreal Engine 5 USTRUCT Generator",
+        "url": "https://devtools.syncnet.dev/en/json2unrealustruct.html",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "description": "Convert HTTP API JSON responses into Unreal Engine C++ USTRUCT and UPROPERTY header code compatible with FJsonObjectConverter.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "Snowynight inc",
+          "url": "https://devtools.syncnet.dev/en/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://devtools.syncnet.dev/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "JSON to Unreal Engine USTRUCT Generator",
+            "item": "https://devtools.syncnet.dev/en/json2unrealustruct.html"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Which modules do I need in Build.cs to use FJsonObjectConverter in Unreal Engine?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Add \"HTTP\", \"Json\", and \"JsonUtilities\" to PublicDependencyModuleNames or PrivateDependencyModuleNames in your *.Build.cs file, then include #include \"JsonObjectConverter.h\" in your C++ file."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does this generator avoid C++ forward declaration errors for nested structs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It traverses nested JSON objects in post-order so child USTRUCTs are always emitted before parent USTRUCTs, allowing Unreal Header Tool (UHT) and C++ compilers to build cleanly without forward declarations."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --error: #f87171;
+      --success: #4ade80;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    .workspace {
+      height: 88vh;
+      min-height: 580px;
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header {
+      padding: 12px 20px;
+      background-color: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover { color: var(--accent); border-color: var(--accent); }
+
+    h1.title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      transition: all 0.15s ease;
+      line-height: 1.3;
+    }
+
+    .lang-btn:hover { color: var(--text); }
+    .lang-btn.active { background-color: var(--accent); color: #0f172a; }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 0.85rem; }
+    .control-group { display: flex; align-items: center; gap: 6px; }
+
+    input[type="text"], select {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    label:hover { color: var(--text); }
+
+    .toolbar {
+      padding: 10px 20px;
+      background-color: #162032;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button {
+      background-color: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover { border-color: var(--accent); color: var(--accent); }
+
+    button.primary {
+      background-color: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #fff;
+    }
+
+    .status { font-size: 0.85rem; color: var(--muted); }
+    .status.error { color: var(--error); }
+    .status.success { color: var(--success); }
+
+    .editor-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background-color: var(--border);
+      overflow: hidden;
+    }
+
+    .pane { display: flex; flex-direction: column; background-color: var(--bg); overflow: hidden; }
+
+    .pane-header {
+      padding: 8px 16px;
+      background-color: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .pane-actions { display: flex; gap: 8px; }
+    .pane-actions button { padding: 3px 9px; font-size: 0.78rem; }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      background-color: var(--bg);
+      color: #e2e8f0;
+      border: none;
+      padding: 16px;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      resize: none;
+      outline: none;
+      tab-size: 4;
+    }
+
+    .seo-section {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 24px 48px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .seo-card {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+    }
+
+    .seo-card h2 { font-size: 1.2rem; color: var(--text); margin-bottom: 12px; }
+    .seo-card h3 { font-size: 1rem; color: var(--accent); margin: 16px 0 6px; }
+    .seo-card p, .seo-card li { font-size: 0.92rem; color: var(--muted); }
+    .seo-card ul { padding-left: 20px; display: grid; gap: 6px; }
+    .seo-card code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      color: #e2e8f0;
+      background-color: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.84rem;
+    }
+
+    .related-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .related-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .related-links a:hover { border-color: var(--accent); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--panel);
+      padding: 20px 24px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .workspace { height: auto; min-height: 780px; }
+      .editor-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="workspace">
+    <header>
+      <div class="header-top">
+        <div class="title-group">
+          <a href="index.html" class="back-link" title="Back to Home">← Snowynight inc</a>
+          <h1 class="title">JSON → Unreal Engine USTRUCT Generator</h1>
+        </div>
+        <div class="header-actions">
+          <a href="https://github.com/jun92/dev-tool-hub" class="back-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <nav class="lang-switcher" aria-label="Language selector">
+            <a href="../json2unrealustruct.html" class="lang-btn" hreflang="ko">KO</a>
+            <a href="json2unrealustruct.html" class="lang-btn active" aria-current="page" hreflang="en">EN</a>
+          </nav>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control-group">
+          <span style="color: var(--muted);">Root Struct:</span>
+          <input type="text" id="rootStructName" value="FApiResponse" style="width: 140px;" />
+        </div>
+        <div class="control-group">
+          <span style="color: var(--muted);">Header File:</span>
+          <input type="text" id="headerFileName" value="ApiModels" style="width: 120px;" />
+        </div>
+        <div class="control-group">
+          <span style="color: var(--muted);">API Macro:</span>
+          <input type="text" id="apiMacro" placeholder="e.g., MYGAME_API" style="width: 125px;" />
+        </div>
+        <label>
+          <input type="checkbox" id="useBlueprintType" checked />
+          <span>BlueprintType</span>
+        </label>
+        <label>
+          <input type="checkbox" id="useBlueprintReadWrite" checked />
+          <span>BlueprintReadWrite</span>
+        </label>
+        <label>
+          <input type="checkbox" id="useDoubleForFloat" checked />
+          <span>Use UE5 double (float if unchecked)</span>
+        </label>
+        <label>
+          <input type="checkbox" id="includeHelperCode" checked />
+          <span>Include FJsonObjectConverter snippet</span>
+        </label>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="btn-group">
+        <button class="primary" onclick="convertJsonToUStruct()">Convert JSON → USTRUCT</button>
+        <button onclick="loadSample()">Load HTTP Sample</button>
+      </div>
+      <div id="statusMsg" class="status">Ready</div>
+    </div>
+
+    <main class="editor-grid">
+      <section class="pane">
+        <div class="pane-header">
+          <span>JSON Payload (HTTP Response / Request)</span>
+          <div class="pane-actions">
+            <button onclick="formatJson()">Format</button>
+            <button onclick="copyText('jsonInput')">Copy</button>
+          </div>
+        </div>
+        <textarea id="jsonInput" spellcheck="false" aria-label="HTTP JSON Input" placeholder="Enter HTTP API JSON response here..."></textarea>
+      </section>
+
+      <section class="pane">
+        <div class="pane-header">
+          <span>Unreal Engine C++ Header (.h)</span>
+          <div class="pane-actions">
+            <button onclick="copyText('cppOutput')">Copy</button>
+          </div>
+        </div>
+        <textarea id="cppOutput" spellcheck="false" readonly aria-label="Generated Unreal C++ Header" placeholder="Generated USTRUCT C++ header code will appear here..."></textarea>
+      </section>
+    </main>
+  </div>
+
+  <article class="seo-section">
+    <section class="seo-card">
+      <h2>Key Features of JSON → Unreal Engine 5 USTRUCT Generator</h2>
+      <ul>
+        <li><strong>Unreal Coding Standards Built-In:</strong> Automatically enforces the <code>F</code> struct prefix, generates <code>#include "*.generated.h"</code>, and initializes primitive members safely (<code>= 0</code>, <code>= false</code>, <code>= 0.0</code>).</li>
+        <li><strong>Dependency-Ordered Struct Output:</strong> Emits nested child <code>USTRUCT</code> definitions before parent structs (post-order traversal) so Unreal Header Tool (UHT) compiles without forward-declaration errors.</li>
+        <li><strong>Accurate UE5 Type Mapping:</strong> Maps JSON types to <code>bool</code>, <code>int32</code>, <code>int64</code>, <code>double</code>/<code>float</code>, <code>FString</code>, ISO-8601 <code>FDateTime</code>, and <code>TArray&lt;T&gt;</code> with <code>meta = (JsonName = "...")</code>.</li>
+        <li><strong>Ready-to-Use HttpModule Snippet:</strong> Optionally appends a complete <code>FJsonObjectConverter::JsonObjectStringToUStruct</code> (or <code>JsonArrayStringToUStruct</code>) callback snippet.</li>
+      </ul>
+    </section>
+
+    <section class="seo-card">
+      <h2>Unreal Engine Integration Guide &amp; FAQ</h2>
+      <h3>Which modules should I add to Build.cs?</h3>
+      <p>Add <code>"HTTP"</code>, <code>"Json"</code>, and <code>"JsonUtilities"</code> to your project's <code>*.Build.cs</code> dependency list and include <code>#include "JsonObjectConverter.h"</code> in your C++ source file.</p>
+
+      <h3>Is it safe to paste private game server packet schemas?</h3>
+      <p>Yes. All parsing and C++ code generation execute entirely inside your browser's local memory with zero external network requests.</p>
+
+      <h3>Related Developer Tools</h3>
+      <div class="related-links">
+        <a href="json2csharp.html">JSON ⇄ C# DTO Bidirectional Converter →</a>
+        <a href="json2yml.html">YAML ⇄ JSON Bidirectional Converter →</a>
+        <a href="index.html">View All Developer Tools →</a>
+      </div>
+    </section>
+  </article>
+
+  <footer>
+    <div class="footer-inner">
+      <div>© 2026 Snowynight inc. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/jun92/dev-tool-hub" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="../json2unrealustruct.html" hreflang="ko">한국어</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../i18n.js"></script>
+  <script>
+    const jsonEl = document.getElementById("jsonInput");
+    const cppEl = document.getElementById("cppOutput");
+    const statusEl = document.getElementById("statusMsg");
+
+    const CPP_KEYWORDS = new Set([
+      "alignas", "alignof", "and", "and_eq", "asm", "auto", "bitand", "bitor", "bool", "break",
+      "case", "catch", "char", "char8_t", "char16_t", "char32_t", "class", "compl", "concept",
+      "const", "consteval", "constexpr", "constinit", "const_cast", "continue", "co_await",
+      "co_return", "co_yield", "decltype", "default", "delete", "do", "double", "dynamic_cast",
+      "else", "enum", "explicit", "export", "extern", "false", "float", "for", "friend", "goto",
+      "if", "inline", "int", "long", "mutable", "namespace", "new", "noexcept", "not", "not_eq",
+      "nullptr", "operator", "or", "or_eq", "private", "protected", "public", "register",
+      "reinterpret_cast", "requires", "return", "short", "signed", "sizeof", "static",
+      "static_assert", "static_cast", "struct", "switch", "template", "this", "thread_local",
+      "throw", "true", "try", "typedef", "typeid", "typename", "union", "unsigned", "using",
+      "virtual", "void", "volatile", "wchar_t", "while", "xor", "xor_eq"
+    ]);
+
+    function setStatus(msg, type = "normal") {
+      statusEl.textContent = msg;
+      statusEl.className = "status " + (type !== "normal" ? type : "");
+    }
+
+    function toPascalCase(str) {
+      const cleaned = str
+        .replace(/[^a-zA-Z0-9_]+/g, "_")
+        .split("_")
+        .filter(Boolean)
+        .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+        .join("");
+      let name = cleaned || "Field";
+      if (/^[0-9]/.test(name)) name = "_" + name;
+      if (CPP_KEYWORDS.has(name.toLowerCase())) name = name + "Value";
+      return name;
+    }
+
+    function ensureFPrefix(name) {
+      const pascal = toPascalCase(name);
+      if (pascal.startsWith("F") && pascal.length > 1 && /[A-Z0-9_]/.test(pascal[1])) {
+        return pascal;
+      }
+      return "F" + pascal;
+    }
+
+    function singularize(name) {
+      if (name.endsWith("ies") && name.length > 3) return name.slice(0, -3) + "y";
+      if (name.endsWith("ses") && name.length > 3) return name.slice(0, -2);
+      if (name.endsWith("s") && !name.endsWith("ss") && name.length > 1) return name.slice(0, -1);
+      return name + "Item";
+    }
+
+    function convertJsonToUStruct() {
+      const raw = jsonEl.value.trim();
+      if (!raw) {
+        setStatus("JSON input is empty.", "error");
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        setStatus("JSON parse error: " + e.message, "error");
+        return;
+      }
+
+      const rootStructName = ensureFPrefix(document.getElementById("rootStructName").value.trim() || "FApiResponse");
+      const headerBaseName = (document.getElementById("headerFileName").value.trim() || "ApiModels").replace(/\.h$/i, "");
+      const apiMacroRaw = document.getElementById("apiMacro").value.trim().toUpperCase();
+      const apiMacroPart = apiMacroRaw ? `${apiMacroRaw} ` : "";
+      const useBpType = document.getElementById("useBlueprintType").checked;
+      const useBpRW = document.getElementById("useBlueprintReadWrite").checked;
+      const useDouble = document.getElementById("useDoubleForFloat").checked;
+      const includeHelper = document.getElementById("includeHelperCode").checked;
+
+      const orderedStructs = [];
+      const usedStructNames = new Set();
+
+      function getUniqueStructName(baseName) {
+        let candidate = ensureFPrefix(baseName);
+        let counter = 2;
+        while (usedStructNames.has(candidate)) {
+          candidate = ensureFPrefix(baseName) + counter++;
+        }
+        usedStructNames.add(candidate);
+        return candidate;
+      }
+
+      function getDefaultValue(ueType) {
+        if (ueType === "bool") return " = false";
+        if (ueType === "int32" || ueType === "int64") return " = 0";
+        if (ueType === "float") return " = 0.0f";
+        if (ueType === "double") return " = 0.0";
+        return "";
+      }
+
+      function inferUeType(value, propNameHint) {
+        if (value === null || value === undefined) return "FString";
+        if (typeof value === "boolean") return "bool";
+        if (typeof value === "number") {
+          if (Number.isInteger(value)) {
+            return (value > 2147483647 || value < -2147483648) ? "int64" : "int32";
+          }
+          return useDouble ? "double" : "float";
+        }
+        if (typeof value === "string") {
+          if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value)) return "FDateTime";
+          return "FString";
+        }
+        if (Array.isArray(value)) {
+          if (value.length === 0) return "TArray<FString>";
+          const nonNullItems = value.filter(v => v !== null && v !== undefined);
+          if (nonNullItems.length === 0) return "TArray<FString>";
+
+          const allObjects = nonNullItems.every(v => typeof v === "object" && !Array.isArray(v));
+          if (allObjects) {
+            const merged = {};
+            for (const item of nonNullItems) {
+              for (const [k, v] of Object.entries(item)) {
+                if (!(k in merged) || merged[k] === null) merged[k] = v;
+              }
+            }
+            const itemStructName = getUniqueStructName(singularize(propNameHint));
+            buildStruct(merged, itemStructName);
+            return `TArray<${itemStructName}>`;
+          }
+
+          const elemType = inferUeType(nonNullItems[0], singularize(propNameHint));
+          return `TArray<${elemType}>`;
+        }
+        if (typeof value === "object") {
+          const nestedStructName = getUniqueStructName(propNameHint);
+          buildStruct(value, nestedStructName);
+          return nestedStructName;
+        }
+        return "FString";
+      }
+
+      function buildStruct(obj, structName) {
+        const fields = [];
+        for (const [jsonKey, val] of Object.entries(obj)) {
+          const propName = toPascalCase(jsonKey);
+          const ueType = inferUeType(val, propName);
+          fields.push({
+            jsonKey,
+            propName,
+            ueType,
+            defaultInit: getDefaultValue(ueType),
+            isNullFallback: (val === null || val === undefined)
+          });
+        }
+
+        const lines = [];
+        lines.push(useBpType ? "USTRUCT(BlueprintType)" : "USTRUCT()");
+        lines.push(`struct ${apiMacroPart}${structName}`);
+        lines.push("{");
+        lines.push("\tGENERATED_BODY()");
+        lines.push("");
+
+        fields.forEach((f, idx) => {
+          const upropArgs = [];
+          if (useBpRW) {
+            upropArgs.push("EditAnywhere", "BlueprintReadWrite", `Category = "HTTP|DTO"`);
+          }
+          upropArgs.push(`meta = (JsonName = "${f.jsonKey}")`);
+
+          if (f.isNullFallback) {
+            lines.push(`\t// Note: Original JSON value was null, so it defaulted to FString.`);
+          }
+          lines.push(`\tUPROPERTY(${upropArgs.join(", ")})`);
+          lines.push(`\t${f.ueType} ${f.propName}${f.defaultInit};`);
+
+          if (idx < fields.length - 1) lines.push("");
+        });
+
+        lines.push("};");
+        orderedStructs.push(lines.join("\n"));
+      }
+
+      if (Array.isArray(parsed)) {
+        const itemStructName = getUniqueStructName(singularize(rootStructName));
+        const merged = {};
+        for (const item of parsed) {
+          if (item && typeof item === "object" && !Array.isArray(item)) {
+            for (const [k, v] of Object.entries(item)) {
+              if (!(k in merged) || merged[k] === null) merged[k] = v;
+            }
+          }
+        }
+        buildStruct(merged, itemStructName);
+      } else if (typeof parsed === "object" && parsed !== null) {
+        buildStruct(parsed, rootStructName);
+      } else {
+        setStatus("Root JSON must be an object ({}) or an array of objects ([]).", "error");
+        return;
+      }
+
+      const headerLines = [
+        "#pragma once",
+        "",
+        `#include "CoreMinimal.h"`,
+        `#include "${headerBaseName}.generated.h"`,
+        ""
+      ];
+
+      let finalOutput = headerLines.join("\n") + "\n" + orderedStructs.join("\n\n") + "\n";
+
+      if (includeHelper) {
+        const targetStruct = Array.isArray(parsed)
+          ? `TArray<${ensureFPrefix(singularize(rootStructName))}>`
+          : rootStructName;
+        const parseFunc = Array.isArray(parsed)
+          ? `FJsonObjectConverter::JsonArrayStringToUStruct<${ensureFPrefix(singularize(rootStructName))}>(ResponseStr, &OutData, 0, 0)`
+          : `FJsonObjectConverter::JsonObjectStringToUStruct<${rootStructName}>(ResponseStr, &OutData, 0, 0)`;
+
+        finalOutput += `
+/* ============================================================================
+ * [Note] HttpModule + JsonUtilities parsing snippet (add "HTTP", "Json", "JsonUtilities" to Build.cs)
+ * #include "JsonObjectConverter.h"
+ *
+ * void OnHttpResponseReceived(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bConnectedSuccessfully)
+ * {
+ *     if (!bConnectedSuccessfully || !Response.IsValid() || !EHttpResponseCodes::IsOk(Response->GetResponseCode()))
+ *     {
+ *         return;
+ *     }
+ *
+ *     const FString ResponseStr = Response->GetContentAsString();
+ *     ${targetStruct} OutData;
+ *     if (${parseFunc})
+ *     {
+ *         // Use OutData
+ *     }
+ * }
+ * ============================================================================ */
+`;
+      }
+
+      cppEl.value = finalOutput;
+      const unit = orderedStructs.length === 1 ? "USTRUCT" : "USTRUCTs";
+      setStatus(`Generated ${orderedStructs.length} ${unit} (sorted in dependency order)`, "success");
+    }
+
+    function formatJson() {
+      try {
+        const obj = JSON.parse(jsonEl.value);
+        jsonEl.value = JSON.stringify(obj, null, 2);
+        setStatus("JSON formatted", "success");
+      } catch (e) {
+        setStatus("Format failed: " + e.message, "error");
+      }
+    }
+
+    async function copyText(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el.value) return;
+      try {
+        await navigator.clipboard.writeText(el.value);
+        setStatus("Copied to clipboard.", "success");
+      } catch {
+        el.select();
+        document.execCommand("copy");
+        setStatus("Copied to clipboard.", "success");
+      }
+    }
+
+    function loadSample() {
+      const sample = {
+        success: true,
+        server_time: "2026-12-09T13:12:00Z",
+        data_version: 104,
+        wallet: {
+          node_id: "node_kr_01",
+          spent: 250.5,
+          balance: 1480.25,
+          currencies: [
+            { code: "GOLD", amount: 50000 },
+            { code: "GEM", amount: 320 }
+          ]
+        },
+        tags: ["ranked", "season_4"]
+      };
+      jsonEl.value = JSON.stringify(sample, null, 2);
+      convertJsonToUStruct();
+    }
+
+    loadSample();
+  </script>
+</body>
+</html>

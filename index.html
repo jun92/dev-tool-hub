@@ -3,8 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DevTools Hub — 데이터 & 코드 구조 변환기 모음</title>
-  <meta name="description" content="JSON ⇄ C# DTO, JSON → Unreal Engine USTRUCT, YAML ⇄ JSON 등 개발자를 위한 클라이언트 사이드 코드·데이터 변환 유틸리티 모음입니다." />
+  <title>개발자 데이터 &amp; 코드 구조 변환기 모음 (JSON, C#, UE5 USTRUCT, YAML) | Snowynight inc</title>
+  <meta name="description" content="JSON ⇄ C# DTO(class/record), JSON → Unreal Engine 5 USTRUCT C++ 헤더, YAML ⇄ JSON 양방향 변환까지. 서버 전송 없이 브라우저에서 100% 로컬로 동작하는 Snowynight inc 개발자 코드·데이터 변환 도구 모음입니다." />
+  <meta name="keywords" content="JSON to C#, C# to JSON, JSON to USTRUCT, Unreal Engine 5 JSON, FJsonObjectConverter, YAML to JSON, JSON to YAML, Kubernetes YAML 변환, 개발자 도구, Snowynight inc" />
+  <meta name="author" content="Snowynight inc" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <link rel="canonical" href="https://devtools.syncnet.dev/" />
+  <link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/" />
+  <link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Snowynight inc" />
+  <meta property="og:title" content="개발자 데이터 &amp; 코드 구조 변환기 모음 | Snowynight inc" />
+  <meta property="og:description" content="JSON ⇄ C# DTO, JSON → Unreal Engine USTRUCT, YAML ⇄ JSON 등 서버 전송 없이 100% 브라우저에서 동작하는 무료 개발자 변환 유틸리티 허브." />
+  <meta property="og:url" content="https://devtools.syncnet.dev/" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="개발자 데이터 &amp; 코드 구조 변환기 모음 | Snowynight inc" />
+  <meta name="twitter:description" content="JSON ⇄ C# DTO, JSON → Unreal Engine USTRUCT, YAML ⇄ JSON 클라이언트 사이드 개발자 변환 도구 모음." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://devtools.syncnet.dev/#organization",
+        "name": "Snowynight inc",
+        "url": "https://devtools.syncnet.dev/",
+        "logo": "https://devtools.syncnet.dev/favicon.svg",
+        "sameAs": [
+          "https://github.com/jun92/dev-tool-hub"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://devtools.syncnet.dev/#website",
+        "url": "https://devtools.syncnet.dev/",
+        "name": "Snowynight inc Developer Tools",
+        "inLanguage": "ko",
+        "publisher": {
+          "@id": "https://devtools.syncnet.dev/#organization"
+        }
+      },
+      {
+        "@type": "ItemList",
+        "name": "Snowynight inc 개발자 변환 도구 목록",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "JSON ⇄ C# DTO 양방향 변환기",
+            "url": "https://devtools.syncnet.dev/json2csharp.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "JSON → Unreal Engine USTRUCT 생성기",
+            "url": "https://devtools.syncnet.dev/json2unrealustruct.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "YAML ⇄ JSON 양방향 변환기",
+            "url": "https://devtools.syncnet.dev/json2yml.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <style>
     :root {
       --bg: #0f172a;
@@ -41,7 +118,6 @@
       text-decoration: none;
     }
 
-    /* 상단 네비게이션 */
     header {
       background-color: rgba(30, 41, 59, 0.85);
       backdrop-filter: blur(8px);
@@ -59,13 +135,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 800;
       color: var(--accent);
       letter-spacing: -0.02em;
@@ -90,8 +167,24 @@
     }
 
     .nav-info {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
+    }
+
+    .github-link {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: var(--bg);
+      transition: all 0.15s ease;
+    }
+
+    .github-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
     }
 
     .lang-switcher {
@@ -115,6 +208,8 @@
       letter-spacing: 0.03em;
       cursor: pointer;
       transition: all 0.15s ease;
+      display: inline-block;
+      line-height: 1.3;
     }
 
     .lang-btn:hover {
@@ -126,7 +221,6 @@
       color: #0f172a;
     }
 
-    /* 히어로 및 검색/필터 섹션 */
     .hero {
       max-width: 1120px;
       width: 100%;
@@ -144,7 +238,7 @@
     .hero p {
       color: var(--muted);
       font-size: 1rem;
-      max-width: 680px;
+      max-width: 720px;
       margin-bottom: 28px;
     }
 
@@ -210,7 +304,6 @@
       border-color: var(--accent);
     }
 
-    /* 카드 그리드 */
     main {
       max-width: 1120px;
       width: 100%;
@@ -314,28 +407,6 @@
       text-decoration: underline;
     }
 
-    .card.coming-soon {
-      opacity: 0.72;
-      cursor: default;
-    }
-
-    .card.coming-soon:hover {
-      transform: none;
-      border-color: var(--border);
-      background-color: var(--panel);
-    }
-
-    .coming-soon-badge {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-      background-color: var(--badge-bg);
-      border: 1px solid var(--border);
-      padding: 2px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
     .empty-state {
       grid-column: 1 / -1;
       text-align: center;
@@ -346,12 +417,14 @@
       border-radius: 12px;
     }
 
-    /* 안내 및 푸터 (애드센스 등 정책/설명 보강용 구조 포함) */
     .info-section {
       max-width: 1120px;
       width: 100%;
-      margin: 24px auto 0;
-      padding: 0 24px 36px;
+      margin: 16px auto 0;
+      padding: 0 24px 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
     }
 
     .info-box {
@@ -363,10 +436,10 @@
       color: var(--muted);
     }
 
-    .info-box h3 {
+    .info-box h2 {
       color: var(--text);
-      font-size: 0.98rem;
-      margin-bottom: 6px;
+      font-size: 1rem;
+      margin-bottom: 8px;
     }
 
     footer {
@@ -389,6 +462,7 @@
 
     .footer-links {
       display: flex;
+      flex-wrap: wrap;
       gap: 16px;
     }
 
@@ -401,24 +475,25 @@
   <header>
     <div class="nav-container">
       <a href="index.html" class="brand">
-        <span>StructHub</span>
-        <span class="brand-badge">Client-Side Tools</span>
+        <span>Snowynight inc</span>
+        <span class="brand-badge">Client-Side DevTools</span>
       </a>
       <div class="nav-right">
-        <div class="nav-info" data-i18n="nav.info">100% 브라우저 로컬 처리 · 서버 전송 없음</div>
-        <div class="lang-switcher" role="group" data-i18n-aria-label="nav.langSwitcherLabel" aria-label="언어 선택">
-          <button type="button" class="lang-btn" data-lang-btn="ko" aria-pressed="true">KO</button>
-          <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="false">EN</button>
-        </div>
+        <div class="nav-info">100% 브라우저 로컬 처리 · 서버 전송 없음</div>
+        <a href="https://github.com/jun92/dev-tool-hub" class="github-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <nav class="lang-switcher" aria-label="언어 선택">
+          <a href="index.html" class="lang-btn active" aria-current="page" hreflang="ko">KO</a>
+          <a href="en/index.html" class="lang-btn" hreflang="en">EN</a>
+        </nav>
       </div>
     </div>
   </header>
 
   <section class="hero">
-    <h1 data-i18n="hero.title">개발자용 데이터 &amp; 코드 구조 변환기</h1>
-    <p data-i18n="hero.subtitle">
-      API 응답 페이로드, 설정 파일, 게임 엔진 및 백엔드 DTO 모델을 브라우저에서 즉시 상호 변환합니다.
-      입력한 모든 JSON, YAML, 소스 코드는 외부 서버로 전송되지 않고 로컬 메모리에서만 처리됩니다.
+    <h1>개발자용 데이터 &amp; 코드 구조 변환기</h1>
+    <p>
+      API 응답 페이로드, 클라우드 설정 파일, 언리얼 엔진 및 .NET 백엔드 DTO 모델을 브라우저에서 즉시 상호 변환합니다.
+      입력한 모든 JSON, YAML, 소스 코드는 외부 서버로 전송되지 않고 로컬 브라우저 메모리에서만 안전하게 처리됩니다.
     </p>
 
     <div class="filter-bar">
@@ -427,7 +502,7 @@
         <input
           type="text"
           id="searchInput"
-          data-i18n-placeholder="search.placeholder"
+          aria-label="변환 도구 검색"
           placeholder="도구 이름, 언어, 태그 검색 (예: C#, UE5, YAML)..."
         />
       </div>
@@ -435,146 +510,135 @@
   </section>
 
   <main>
-    <div class="grid" id="toolGrid"></div>
+    <!-- 검색 엔진 크롤러가 JS 실행 없이도 모든 도구와 내부 링크를 즉시 색인하도록 정적 HTML 사전 렌더링 -->
+    <div class="grid" id="toolGrid">
+      <a href="json2csharp.html" class="card">
+        <div>
+          <div class="card-top">
+            <span class="card-category">C# / .NET</span>
+            <span class="card-direction">JSON ⇄ C#</span>
+          </div>
+          <h2>JSON ⇄ C# DTO 양방향 변환기</h2>
+          <p>JSON 데이터로부터 System.Text.Json 기반의 C# class 또는 record를 생성하고, 반대로 C# 모델에서 샘플 JSON 페이로드를 역생성합니다.</p>
+        </div>
+        <div class="card-footer">
+          <div class="tags">
+            <span class="tag">C#</span>
+            <span class="tag">.NET</span>
+            <span class="tag">System.Text.Json</span>
+            <span class="tag">DTO</span>
+            <span class="tag">Record</span>
+          </div>
+          <span class="open-link">열기 →</span>
+        </div>
+      </a>
+
+      <a href="json2unrealustruct.html" class="card">
+        <div>
+          <div class="card-top">
+            <span class="card-category">Unreal / C++</span>
+            <span class="card-direction">JSON → C++ USTRUCT</span>
+          </div>
+          <h2>JSON → Unreal Engine USTRUCT 생성기</h2>
+          <p>HTTP API JSON 응답을 언리얼 엔진 C++의 FJsonObjectConverter로 바로 파싱할 수 있는 USTRUCT 및 UPROPERTY 헤더 코드로 변환합니다.</p>
+        </div>
+        <div class="card-footer">
+          <div class="tags">
+            <span class="tag">Unreal Engine 5</span>
+            <span class="tag">C++</span>
+            <span class="tag">USTRUCT</span>
+            <span class="tag">HttpModule</span>
+            <span class="tag">GameDev</span>
+          </div>
+          <span class="open-link">열기 →</span>
+        </div>
+      </a>
+
+      <a href="json2yml.html" class="card">
+        <div>
+          <div class="card-top">
+            <span class="card-category">Data / Config</span>
+            <span class="card-direction">YAML ⇄ JSON</span>
+          </div>
+          <h2>YAML ⇄ JSON 양방향 변환기</h2>
+          <p>Kubernetes 매니페스트, Docker Compose 등의 다중 문서(---) YAML과 JSON 데이터를 상호 변환하고 포맷팅 및 압축(Minify)을 지원합니다.</p>
+        </div>
+        <div class="card-footer">
+          <div class="tags">
+            <span class="tag">YAML</span>
+            <span class="tag">JSON</span>
+            <span class="tag">Kubernetes</span>
+            <span class="tag">DevOps</span>
+            <span class="tag">Config</span>
+          </div>
+          <span class="open-link">열기 →</span>
+        </div>
+      </a>
+    </div>
   </main>
 
   <section class="info-section">
     <div class="info-box">
-      <h3 data-i18n="privacy.title">개인정보 및 보안 안내</h3>
-      <p data-i18n="privacy.body">
-        이 사이트의 모든 변환 도구는 순수 JavaScript 기반으로 사용자의 웹 브라우저 내부에서 동작합니다.
-        사내 API 스키마, 인증 토큰이 포함된 샘플 페이로드, 비공개 게임 서버 패킷 구조를 입력하더라도 네트워크로 데이터를 수집하거나 저장하지 않습니다.
+      <h2>개인정보 및 보안 안내 (100% Client-Side)</h2>
+      <p>
+        Snowynight inc의 모든 변환 도구는 순수 JavaScript 기반으로 사용자의 웹 브라우저 내부에서만 실행됩니다.
+        사내 API 스키마, 인증 토큰이 포함된 샘플 페이로드, 비공개 게임 서버 패킷 구조를 붙여넣더라도 어떠한 데이터도 외부 네트워크로 수집·전송·저장하지 않습니다.
+      </p>
+    </div>
+    <div class="info-box">
+      <h2>실무 맞춤형 코드 생성 및 오픈소스</h2>
+      <p>
+        단순 타입 치환을 넘어 .NET <code>System.Text.Json</code> 어트리뷰트, Unreal Engine 5 <code>FJsonObjectConverter</code> 의존성 역순 헤더 정렬, Kubernetes 다중 문서 YAML(<code>---</code>) 파싱 등 실무 백엔드·게임·데브옵스 환경에 바로 붙여넣어 쓸 수 있는 코드를 생성합니다.
       </p>
     </div>
   </section>
 
   <footer>
     <div class="footer-inner">
-      <div>© 2026 StructHub. All rights reserved.</div>
+      <div>© 2026 Snowynight inc. All rights reserved.</div>
       <div class="footer-links">
-        <a href="index.html" data-i18n="footer.home">홈</a>
-        <a href="about.html" data-i18n="footer.about">소개</a>
-        <a href="privacy.html" data-i18n="footer.privacy">개인정보처리방침</a>
+        <a href="index.html">홈</a>
+        <a href="about.html">소개</a>
+        <a href="privacy.html">개인정보처리방침</a>
+        <a href="https://github.com/jun92/dev-tool-hub" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="en/index.html" hreflang="en">English</a>
       </div>
     </div>
   </footer>
 
   <script src="i18n.js"></script>
   <script>
-    const PAGE_I18N = {
-      ko: {
-        "meta.title": "StructHub — 데이터 & 코드 구조 변환기 모음",
-        "meta.description": "JSON ⇄ C# DTO, JSON → Unreal Engine USTRUCT, YAML ⇄ JSON 등 개발자를 위한 클라이언트 사이드 코드·데이터 변환 유틸리티 모음입니다.",
-        "nav.info": "100% 브라우저 로컬 처리 · 서버 전송 없음",
-        "nav.langSwitcherLabel": "언어 선택",
-        "hero.title": "개발자용 데이터 & 코드 구조 변환기",
-        "hero.subtitle": "API 응답 페이로드, 설정 파일, 게임 엔진 및 백엔드 DTO 모델을 브라우저에서 즉시 상호 변환합니다. 입력한 모든 JSON, YAML, 소스 코드는 외부 서버로 전송되지 않고 로컬 메모리에서만 처리됩니다.",
-        "search.placeholder": "도구 이름, 언어, 태그 검색 (예: C#, UE5, YAML)...",
-        "category.all": "전체",
-        "card.open": "열기 →",
-        "card.comingSoon": "준비 중",
-        "empty.message": "검색 조건에 일치하는 변환 도구가 없습니다.",
-        "privacy.title": "개인정보 및 보안 안내",
-        "privacy.body": "이 사이트의 모든 변환 도구는 순수 JavaScript 기반으로 사용자의 웹 브라우저 내부에서 동작합니다. 사내 API 스키마, 인증 토큰이 포함된 샘플 페이로드, 비공개 게임 서버 패킷 구조를 입력하더라도 네트워크로 데이터를 수집하거나 저장하지 않습니다.",
-        "footer.home": "홈",
-        "footer.about": "소개",
-        "footer.privacy": "개인정보처리방침"
-      },
-      en: {
-        "meta.title": "StructHub — Data & Code Structure Converters",
-        "meta.description": "Client-side code and data structure conversion utilities for developers, including JSON ⇄ C# DTO, JSON → Unreal Engine USTRUCT, and YAML ⇄ JSON.",
-        "nav.info": "100% Local Browser Processing · No Server Upload",
-        "nav.langSwitcherLabel": "Language selector",
-        "hero.title": "Data & Code Structure Converters for Developers",
-        "hero.subtitle": "Instantly convert API response payloads, configuration files, game engine structs, and backend DTO models right in your browser. All JSON, YAML, and source code you enter stays in local memory and is never sent to an external server.",
-        "search.placeholder": "Search by tool name, language, or tag (e.g., C#, UE5, YAML)...",
-        "category.all": "All",
-        "card.open": "Open →",
-        "card.comingSoon": "Coming Soon",
-        "empty.message": "No converter tools match your search criteria.",
-        "privacy.title": "Privacy & Security",
-        "privacy.body": "All conversion tools on this site run entirely inside your web browser using pure JavaScript. Even if you paste internal API schemas, sample payloads containing auth tokens, or private game server packet structures, no data is ever collected, transmitted, or stored over the network.",
-        "footer.home": "Home",
-        "footer.about": "About",
-        "footer.privacy": "Privacy Policy"
-      }
-    };
-
-    // =========================================================================
-    // [도구 레지스트리 설정 / Tool Registry]
-    // 새로운 변환기 HTML 파일을 만든 뒤, 아래 TOOLS 배열에 객체 하나만 추가하면
-    // 메인 페이지의 카드, 카테고리 필터, 검색 기능에 자동으로 반영됩니다.
-    // =========================================================================
     const TOOLS = [
       {
         id: "json-csharp",
-        title: {
-          ko: "JSON ⇄ C# DTO 양방향 변환기",
-          en: "JSON ⇄ C# DTO Bidirectional Converter"
-        },
-        description: {
-          ko: "JSON 데이터로부터 System.Text.Json 기반의 C# class 또는 record를 생성하고, 반대로 C# 모델에서 샘플 JSON 페이로드를 역생성합니다.",
-          en: "Generate System.Text.Json C# classes or records from JSON data, and reverse-generate sample JSON payloads from C# models."
-        },
+        title: "JSON ⇄ C# DTO 양방향 변환기",
+        description: "JSON 데이터로부터 System.Text.Json 기반의 C# class 또는 record를 생성하고, 반대로 C# 모델에서 샘플 JSON 페이로드를 역생성합니다.",
         href: "json2csharp.html",
         category: "C# / .NET",
         direction: "JSON ⇄ C#",
-        tags: ["C#", ".NET", "System.Text.Json", "DTO", "Record"]
+        tags: ["C#", ".NET", "System.Text.Json", "DTO", "Record", "Class"]
       },
       {
         id: "json-ue5-ustruct",
-        title: {
-          ko: "JSON → Unreal Engine USTRUCT 생성기",
-          en: "JSON → Unreal Engine USTRUCT Generator"
-        },
-        description: {
-          ko: "HTTP API JSON 응답을 언리얼 엔진 C++의 FJsonObjectConverter로 바로 파싱할 수 있는 USTRUCT 및 UPROPERTY 헤더 코드로 변환합니다.",
-          en: "Convert HTTP API JSON responses into Unreal Engine C++ USTRUCT and UPROPERTY header code ready for FJsonObjectConverter parsing."
-        },
+        title: "JSON → Unreal Engine USTRUCT 생성기",
+        description: "HTTP API JSON 응답을 언리얼 엔진 C++의 FJsonObjectConverter로 바로 파싱할 수 있는 USTRUCT 및 UPROPERTY 헤더 코드로 변환합니다.",
         href: "json2unrealustruct.html",
         category: "Unreal / C++",
         direction: "JSON → C++ USTRUCT",
-        tags: ["Unreal Engine 5", "C++", "USTRUCT", "HttpModule", "GameDev"]
+        tags: ["Unreal Engine 5", "UE5", "C++", "USTRUCT", "HttpModule", "GameDev"]
       },
       {
         id: "yaml-json",
-        title: {
-          ko: "YAML ⇄ JSON 양방향 변환기",
-          en: "YAML ⇄ JSON Bidirectional Converter"
-        },
-        description: {
-          ko: "Kubernetes 매니페스트, Docker Compose 등의 다중 문서(---) YAML과 JSON 데이터를 상호 변환하고 포맷팅 및 압축(Minify)을 지원합니다.",
-          en: "Convert between multi-document (---) YAML (such as Kubernetes manifests and Docker Compose) and JSON, with formatting and minification."
-        },
+        title: "YAML ⇄ JSON 양방향 변환기",
+        description: "Kubernetes 매니페스트, Docker Compose 등의 다중 문서(---) YAML과 JSON 데이터를 상호 변환하고 포맷팅 및 압축(Minify)을 지원합니다.",
         href: "json2yml.html",
         category: "Data / Config",
         direction: "YAML ⇄ JSON",
-        tags: ["YAML", "JSON", "Kubernetes", "DevOps", "Config"]
+        tags: ["YAML", "JSON", "Kubernetes", "Docker", "DevOps", "Config"]
       }
-
-      /* -----------------------------------------------------------------------
-       * [새 페이지 추가 예시 / Example for adding a new tool]
-       * 아래 주석 형식을 복사해 배열에 추가하기만 하면 됩니다.
-       *
-      ,{
-        id: "json-typescript",
-        title: {
-          ko: "JSON → TypeScript Interface 생성기",
-          en: "JSON → TypeScript Interface Generator"
-        },
-        description: {
-          ko: "JSON 객체 구조를 분석해 중첩된 TypeScript interface 및 type 정의를 자동으로 추출합니다.",
-          en: "Analyze JSON object structures to automatically generate nested TypeScript interface and type definitions."
-        },
-        href: "json2ts.html",
-        category: "Web / TS",
-        direction: "JSON → TypeScript",
-        tags: ["TypeScript", "JSON", "Interface", "Frontend"]
-      }
-       * ----------------------------------------------------------------------- */
     ];
 
-    const ALL_CATEGORY = "__ALL__";
+    const ALL_CATEGORY = "전체";
     const categoryTabsEl = document.getElementById("categoryTabs");
     const toolGridEl = document.getElementById("toolGrid");
     const searchInputEl = document.getElementById("searchInput");
@@ -582,11 +646,13 @@
     let activeCategory = ALL_CATEGORY;
     let searchQuery = "";
 
-    function getLocalizedValue(value, lang) {
-      if (value && typeof value === "object") {
-        return value[lang] || value.ko || value.en || "";
-      }
-      return String(value || "");
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function renderCategories() {
@@ -597,7 +663,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "cat-btn" + (cat === activeCategory ? " active" : "");
-        btn.textContent = cat === ALL_CATEGORY ? SiteI18n.t("category.all") : cat;
+        btn.textContent = cat;
         btn.onclick = () => {
           activeCategory = cat;
           renderCategories();
@@ -608,19 +674,16 @@
     }
 
     function renderTools() {
-      const lang = SiteI18n.getLang();
       const q = searchQuery.trim().toLowerCase();
 
       const filtered = TOOLS.filter(tool => {
         const matchCategory = activeCategory === ALL_CATEGORY || tool.category === activeCategory;
         if (!matchCategory) return false;
-
         if (!q) return true;
+
         const searchable = [
-          getLocalizedValue(tool.title, "ko"),
-          getLocalizedValue(tool.title, "en"),
-          getLocalizedValue(tool.description, "ko"),
-          getLocalizedValue(tool.description, "en"),
+          tool.title,
+          tool.description,
           tool.category,
           tool.direction,
           ...(tool.tags || [])
@@ -632,51 +695,30 @@
       if (filtered.length === 0) {
         toolGridEl.innerHTML = `
           <div class="empty-state">
-            ${escapeHtml(SiteI18n.t("empty.message"))}
+            검색 조건에 일치하는 변환 도구가 없습니다.
           </div>
         `;
         return;
       }
 
-      toolGridEl.innerHTML = filtered.map(tool => {
-        const title = getLocalizedValue(tool.title, lang);
-        const description = getLocalizedValue(tool.description, lang);
-        const tagsHtml = (tool.tags || []).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join("");
-
-        const innerHtml = `
+      toolGridEl.innerHTML = filtered.map(tool => `
+        <a href="${escapeHtml(tool.href)}" class="card">
           <div>
             <div class="card-top">
               <span class="card-category">${escapeHtml(tool.category)}</span>
               <span class="card-direction">${escapeHtml(tool.direction)}</span>
             </div>
-            <h2>${escapeHtml(title)}</h2>
-            <p>${escapeHtml(description)}</p>
+            <h2>${escapeHtml(tool.title)}</h2>
+            <p>${escapeHtml(tool.description)}</p>
           </div>
           <div class="card-footer">
-            <div class="tags">${tagsHtml}</div>
-            ${tool.comingSoon
-              ? `<span class="coming-soon-badge">${escapeHtml(SiteI18n.t("card.comingSoon"))}</span>`
-              : `<span class="open-link">${escapeHtml(SiteI18n.t("card.open"))}</span>`
-            }
+            <div class="tags">
+              ${(tool.tags || []).slice(0, 5).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
+            </div>
+            <span class="open-link">열기 →</span>
           </div>
-        `;
-
-        if (tool.comingSoon) {
-          return `<div class="card coming-soon" aria-disabled="true">${innerHtml}</div>`;
-        }
-        return `<a href="${escapeHtml(tool.href)}" class="card">${innerHtml}</a>`;
-      }).join("");
-
-      SiteI18n.syncInternalLinks();
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        </a>
+      `).join("");
     }
 
     searchInputEl.addEventListener("input", (e) => {
@@ -684,13 +726,7 @@
       renderTools();
     });
 
-    SiteI18n.init({
-      translations: PAGE_I18N,
-      onChange: () => {
-        renderCategories();
-        renderTools();
-      }
-    });
+    renderCategories();
   </script>
 </body>
 </html>

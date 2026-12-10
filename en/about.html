@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About | Snowynight inc Developer Tools</title>
+  <meta name="description" content="About Snowynight inc's 100% client-side developer data and code structure conversion utilities and open-source repository." />
+  <meta name="author" content="Snowynight inc" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="manifest" href="../site.webmanifest" />
+  <link rel="canonical" href="https://devtools.syncnet.dev/en/about.html" />
+  <link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/about.html" />
+  <link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/about.html" />
+  <link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/about.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Snowynight inc" />
+  <meta property="og:title" content="About | Snowynight inc Developer Tools" />
+  <meta property="og:description" content="Privacy-first, client-side code and data conversion utilities built by Snowynight inc." />
+  <meta property="og:url" content="https://devtools.syncnet.dev/en/about.html" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="ko_KR" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header { background-color: rgba(30, 41, 59, 0.9); border-bottom: 1px solid var(--border); }
+    .nav-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .lang-switcher {
+      display: inline-flex;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+      line-height: 1.3;
+    }
+    .lang-btn:hover { color: var(--text); text-decoration: none; }
+    .lang-btn.active { background-color: var(--accent); color: #0f172a; }
+    main { max-width: 960px; width: 100%; margin: 0 auto; padding: 44px 24px; flex: 1; }
+    h1 { font-size: 1.9rem; margin-bottom: 16px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.25rem; margin: 28px 0 10px; color: var(--text); }
+    p, li { color: var(--muted); font-size: 0.96rem; }
+    ul { padding-left: 20px; margin-top: 8px; }
+    li { margin-bottom: 8px; }
+    .card-box {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 20px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--panel);
+      padding: 20px 24px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .footer-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .footer-links a { color: var(--muted); }
+    .footer-links a:hover { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span>Snowynight inc</span>
+        <span class="brand-badge">Client-Side DevTools</span>
+      </a>
+      <nav class="lang-switcher" aria-label="Language selector">
+        <a href="../about.html" class="lang-btn" hreflang="ko">KO</a>
+        <a href="about.html" class="lang-btn active" aria-current="page" hreflang="en">EN</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>About Snowynight inc Developer Tools</h1>
+    <p>
+      <strong>Snowynight inc</strong> created this developer tools hub (<a href="https://devtools.syncnet.dev/en/">devtools.syncnet.dev</a>)
+      to streamline repetitive schema, config, and DTO conversions for backend, game engine, and DevOps engineers—without ever compromising data privacy.
+    </p>
+
+    <div class="card-box">
+      <h2>Available Conversion Tools</h2>
+      <ul>
+        <li><a href="json2csharp.html">JSON ⇄ C# DTO Bidirectional Converter</a> — Supports .NET <code>System.Text.Json</code> attributes, <code>class</code>/<code>record</code> output, nullable types, and reverse mock JSON generation.</li>
+        <li><a href="json2unrealustruct.html">JSON → Unreal Engine USTRUCT Generator</a> — Generates dependency-ordered UE5 C++ headers (<code>USTRUCT</code>, <code>UPROPERTY</code>) compatible with <code>FJsonObjectConverter</code>.</li>
+        <li><a href="json2yml.html">YAML ⇄ JSON Bidirectional Converter</a> — Converts Kubernetes and Docker Compose multi-document (<code>---</code>) YAML streams, sorts keys, formats, and minifies JSON.</li>
+      </ul>
+
+      <h2>Privacy-First Architecture: 100% Local Processing</h2>
+      <p>
+        Pasting proprietary API payloads, internal database schemas, or infrastructure configs into server-backed web tools introduces unnecessary security risk.
+        Every converter on this site runs strictly inside your browser's local memory with zero backend API calls.
+      </p>
+
+      <h2>Open Source &amp; Feedback</h2>
+      <p>
+        The full source code is open-source on GitHub at <a href="https://github.com/jun92/dev-tool-hub" target="_blank" rel="noopener noreferrer">github.com/jun92/dev-tool-hub</a>. Bug reports and feature requests are always welcome via GitHub Issues.
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>© 2026 Snowynight inc. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/jun92/dev-tool-hub" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../i18n.js"></script>
+</body>
+</html>

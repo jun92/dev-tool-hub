@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSON ⇄ C# Class &amp; Record Converter (System.Text.Json DTO) | Snowynight inc</title>
+  <meta name="description" content="Convert JSON to C# class or record DTOs with [JsonPropertyName] and nullable types, or generate sample JSON payloads from C# models—100% client-side in your browser." />
+  <meta name="keywords" content="JSON to C#, C# to JSON, JSON to C# class, JSON to C# record, System.Text.Json generator, JsonPropertyName, C# DTO generator, Snowynight inc" />
+  <meta name="author" content="Snowynight inc" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="manifest" href="../site.webmanifest" />
+
+  <link rel="canonical" href="https://devtools.syncnet.dev/en/json2csharp.html" />
+  <link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/json2csharp.html" />
+  <link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/json2csharp.html" />
+  <link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/json2csharp.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Snowynight inc" />
+  <meta property="og:title" content="JSON ⇄ C# Class &amp; Record Converter | Snowynight inc" />
+  <meta property="og:description" content="Bidirectional JSON ↔ C# DTO converter supporting System.Text.Json [JsonPropertyName], records, and nullable types. Zero server uploads." />
+  <meta property="og:url" content="https://devtools.syncnet.dev/en/json2csharp.html" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="ko_KR" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="JSON ⇄ C# Class &amp; Record Converter | Snowynight inc" />
+  <meta name="twitter:description" content="Generate System.Text.Json C# classes/records from JSON and reverse-generate sample JSON from C# DTOs." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "JSON ⇄ C# Class & Record Bidirectional Converter",
+        "url": "https://devtools.syncnet.dev/en/json2csharp.html",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "description": "Generate System.Text.Json C# classes or records from JSON data and reverse-generate sample JSON payloads from C# models locally in your browser.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "Snowynight inc",
+          "url": "https://devtools.syncnet.dev/en/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://devtools.syncnet.dev/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "JSON ⇄ C# DTO Converter",
+            "item": "https://devtools.syncnet.dev/en/json2csharp.html"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is my JSON payload or C# source code sent to any server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All JSON parsing and C# code generation run 100% locally in your browser via JavaScript. No code or data is ever uploaded or stored."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it support System.Text.Json [JsonPropertyName] and C# records?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. It automatically converts snake_case or kebab-case JSON keys into PascalCase C# properties with [JsonPropertyName] attributes, and lets you choose between class or record types as well as nullable (?) reference types."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --error: #f87171;
+      --success: #4ade80;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    .workspace {
+      height: 88vh;
+      min-height: 580px;
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header {
+      padding: 12px 20px;
+      background-color: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover { color: var(--accent); border-color: var(--accent); }
+
+    h1.title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      transition: all 0.15s ease;
+      line-height: 1.3;
+    }
+
+    .lang-btn:hover { color: var(--text); }
+    .lang-btn.active { background-color: var(--accent); color: #0f172a; }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 0.85rem; }
+    .control-group { display: flex; align-items: center; gap: 6px; }
+
+    input[type="text"], select {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    label:hover { color: var(--text); }
+
+    .toolbar {
+      padding: 10px 20px;
+      background-color: #162032;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button {
+      background-color: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover { border-color: var(--accent); color: var(--accent); }
+
+    button.primary {
+      background-color: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #fff;
+    }
+
+    .status { font-size: 0.85rem; color: var(--muted); }
+    .status.error { color: var(--error); }
+    .status.success { color: var(--success); }
+
+    .editor-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background-color: var(--border);
+      overflow: hidden;
+    }
+
+    .pane { display: flex; flex-direction: column; background-color: var(--bg); overflow: hidden; }
+
+    .pane-header {
+      padding: 8px 16px;
+      background-color: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .pane-actions { display: flex; gap: 8px; }
+    .pane-actions button { padding: 3px 9px; font-size: 0.78rem; }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      background-color: var(--bg);
+      color: #e2e8f0;
+      border: none;
+      padding: 16px;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      resize: none;
+      outline: none;
+      tab-size: 4;
+    }
+
+    .seo-section {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 24px 48px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .seo-card {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+    }
+
+    .seo-card h2 { font-size: 1.2rem; color: var(--text); margin-bottom: 12px; }
+    .seo-card h3 { font-size: 1rem; color: var(--accent); margin: 16px 0 6px; }
+    .seo-card p, .seo-card li { font-size: 0.92rem; color: var(--muted); }
+    .seo-card ul { padding-left: 20px; display: grid; gap: 6px; }
+    .seo-card code {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      color: #e2e8f0;
+      background-color: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.84rem;
+    }
+
+    .related-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .related-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .related-links a:hover { border-color: var(--accent); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--panel);
+      padding: 20px 24px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--accent); }
+
+    @media (max-width: 820px) {
+      .workspace { height: auto; min-height: 780px; }
+      .editor-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="workspace">
+    <header>
+      <div class="header-top">
+        <div class="title-group">
+          <a href="index.html" class="back-link" title="Back to Home">← Snowynight inc</a>
+          <h1 class="title">JSON ⇄ C# Bidirectional Code Converter</h1>
+        </div>
+        <div class="header-actions">
+          <a href="https://github.com/jun92/dev-tool-hub" class="back-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <nav class="lang-switcher" aria-label="Language selector">
+            <a href="../json2csharp.html" class="lang-btn" hreflang="ko">KO</a>
+            <a href="json2csharp.html" class="lang-btn active" aria-current="page" hreflang="en">EN</a>
+          </nav>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control-group">
+          <span style="color: var(--muted);">Root Class:</span>
+          <input type="text" id="rootClassName" value="RootObject" style="width: 120px;" />
+        </div>
+        <div class="control-group">
+          <span style="color: var(--muted);">Type:</span>
+          <select id="typeKind">
+            <option value="class">class</option>
+            <option value="record">record</option>
+          </select>
+        </div>
+        <label>
+          <input type="checkbox" id="useJsonPropertyName" checked />
+          <span>Add [JsonPropertyName]</span>
+        </label>
+        <label>
+          <input type="checkbox" id="useNullable" checked />
+          <span>Allow Nullable (?)</span>
+        </label>
+        <label>
+          <input type="checkbox" id="useCamelCaseJson" />
+          <span>Use camelCase (C# → JSON)</span>
+        </label>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="btn-group">
+        <button class="primary" onclick="convertJsonToCSharp()">Convert JSON → C#</button>
+        <button class="primary" onclick="convertCSharpToJson()">Generate Sample JSON</button>
+        <button onclick="loadSample()">Load Sample</button>
+      </div>
+      <div id="statusMsg" class="status">Ready</div>
+    </div>
+
+    <main class="editor-grid">
+      <section class="pane">
+        <div class="pane-header">
+          <span>JSON</span>
+          <div class="pane-actions">
+            <button onclick="formatJson()">Format</button>
+            <button onclick="copyText('jsonInput')">Copy</button>
+          </div>
+        </div>
+        <textarea id="jsonInput" spellcheck="false" aria-label="JSON Input" placeholder="Enter JSON data here..."></textarea>
+      </section>
+
+      <section class="pane">
+        <div class="pane-header">
+          <span>C# DTO (System.Text.Json)</span>
+          <div class="pane-actions">
+            <button onclick="copyText('csharpInput')">Copy</button>
+          </div>
+        </div>
+        <textarea id="csharpInput" spellcheck="false" aria-label="C# Code Input" placeholder="Enter C# class or record code here..."></textarea>
+      </section>
+    </main>
+  </div>
+
+  <article class="seo-section">
+    <section class="seo-card">
+      <h2>Key Features of JSON ⇄ C# DTO Converter</h2>
+      <ul>
+        <li><strong>JSON → C# Model Generation:</strong> Automatically merges schemas across nested JSON objects and object arrays (<code>List&lt;T&gt;</code>) to generate clean C# <code>class</code> or <code>record</code> definitions.</li>
+        <li><strong>Smart .NET Type Inference:</strong> Detects 32-bit/64-bit integers (<code>int</code>, <code>long</code>), floating-point numbers (<code>double</code>), ISO-8601 timestamps (<code>DateTime</code>), UUIDs (<code>Guid</code>), and escapes C# reserved keywords (e.g., <code>@event</code>).</li>
+        <li><strong>System.Text.Json Ready:</strong> Converts <code>snake_case</code> JSON keys into standard C# <code>PascalCase</code> properties annotated with <code>[JsonPropertyName("...")]</code>.</li>
+        <li><strong>C# → Sample JSON Reverse Generation:</strong> Parses C# classes, records, structs, <code>List&lt;T&gt;</code>, and <code>Dictionary&lt;K, V&gt;</code> properties to synthesize realistic mock JSON payloads for API testing.</li>
+      </ul>
+    </section>
+
+    <section class="seo-card">
+      <h2>Frequently Asked Questions (FAQ)</h2>
+      <h3>Is my JSON payload or C# source code sent to an external server?</h3>
+      <p>Never. Every converter by Snowynight inc runs 100% locally in your browser using JavaScript, keeping proprietary API schemas and sample tokens completely private.</p>
+
+      <h3>How are inconsistent objects inside a JSON array handled?</h3>
+      <p>The converter inspects all elements in an object array and merges their properties and non-null value types into a unified C# DTO model.</p>
+
+      <h3>Related Developer Tools</h3>
+      <div class="related-links">
+        <a href="json2unrealustruct.html">JSON → Unreal Engine USTRUCT Generator →</a>
+        <a href="json2yml.html">YAML ⇄ JSON Bidirectional Converter →</a>
+        <a href="index.html">View All Developer Tools →</a>
+      </div>
+    </section>
+  </article>
+
+  <footer>
+    <div class="footer-inner">
+      <div>© 2026 Snowynight inc. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/jun92/dev-tool-hub" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="../json2csharp.html" hreflang="ko">한국어</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../i18n.js"></script>
+  <script>
+    const jsonEl = document.getElementById("jsonInput");
+    const csharpEl = document.getElementById("csharpInput");
+    const statusEl = document.getElementById("statusMsg");
+
+    const CSHARP_KEYWORDS = new Set([
+      "abstract", "as", "base", "bool", "break", "byte", "case", "catch", "char", "checked",
+      "class", "const", "continue", "decimal", "default", "delegate", "do", "double", "else",
+      "enum", "event", "explicit", "extern", "false", "finally", "fixed", "float", "for",
+      "foreach", "goto", "if", "implicit", "in", "int", "interface", "internal", "is", "lock",
+      "long", "namespace", "new", "null", "object", "operator", "out", "override", "params",
+      "private", "protected", "public", "readonly", "record", "ref", "return", "sbyte", "sealed",
+      "short", "sizeof", "stackalloc", "static", "string", "struct", "switch", "this", "throw",
+      "true", "try", "typeof", "uint", "ulong", "unchecked", "unsafe", "ushort", "using",
+      "virtual", "void", "volatile", "while"
+    ]);
+
+    function setStatus(msg, type = "normal") {
+      statusEl.textContent = msg;
+      statusEl.className = "status " + (type !== "normal" ? type : "");
+    }
+
+    function toPascalCase(str) {
+      const cleaned = str
+        .replace(/[^a-zA-Z0-9_]+/g, "_")
+        .split("_")
+        .filter(Boolean)
+        .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+        .join("");
+      let name = cleaned || "Property";
+      if (/^[0-9]/.test(name)) name = "_" + name;
+      if (CSHARP_KEYWORDS.has(name.toLowerCase())) name = "@" + name;
+      return name;
+    }
+
+    function toCamelCase(str) {
+      if (!str) return str;
+      return str.charAt(0).toLowerCase() + str.slice(1);
+    }
+
+    function singularize(name) {
+      if (name.endsWith("ies") && name.length > 3) return name.slice(0, -3) + "y";
+      if (name.endsWith("ses") && name.length > 3) return name.slice(0, -2);
+      if (name.endsWith("s") && !name.endsWith("ss") && name.length > 1) return name.slice(0, -1);
+      return name + "Item";
+    }
+
+    function convertJsonToCSharp() {
+      const raw = jsonEl.value.trim();
+      if (!raw) {
+        setStatus("JSON input is empty.", "error");
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        setStatus("JSON parse error: " + e.message, "error");
+        return;
+      }
+
+      const rootName = toPascalCase(document.getElementById("rootClassName").value.trim() || "RootObject");
+      const typeKind = document.getElementById("typeKind").value;
+      const useAttr = document.getElementById("useJsonPropertyName").checked;
+      const useNullable = document.getElementById("useNullable").checked;
+
+      const classes = new Map();
+
+      function getUniqueClassName(baseName) {
+        let candidate = toPascalCase(baseName);
+        let counter = 2;
+        while (classes.has(candidate)) {
+          candidate = toPascalCase(baseName) + counter++;
+        }
+        return candidate;
+      }
+
+      function inferType(value, propNameHint) {
+        if (value === null || value === undefined) return useNullable ? "object?" : "object";
+        if (typeof value === "boolean") return "bool";
+        if (typeof value === "number") {
+          if (Number.isInteger(value)) {
+            return (value > 2147483647 || value < -2147483648) ? "long" : "int";
+          }
+          return "double";
+        }
+        if (typeof value === "string") {
+          if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value)) return "DateTime";
+          if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) return "Guid";
+          return useNullable ? "string?" : "string";
+        }
+        if (Array.isArray(value)) {
+          if (value.length === 0) return useNullable ? "List<object>?" : "List<object>";
+          const nonNullItems = value.filter(v => v !== null && v !== undefined);
+          if (nonNullItems.length === 0) return useNullable ? "List<object?>?" : "List<object>";
+
+          const allObjects = nonNullItems.every(v => typeof v === "object" && !Array.isArray(v));
+          if (allObjects) {
+            const merged = {};
+            for (const item of nonNullItems) {
+              for (const [k, v] of Object.entries(item)) {
+                if (!(k in merged) || merged[k] === null) merged[k] = v;
+              }
+            }
+            const itemClassName = getUniqueClassName(singularize(propNameHint));
+            buildClass(merged, itemClassName);
+            return useNullable ? `List<${itemClassName}>?` : `List<${itemClassName}>`;
+          }
+
+          const firstType = inferType(nonNullItems[0], singularize(propNameHint)).replace(/\?$/, "");
+          return useNullable ? `List<${firstType}>?` : `List<${firstType}>`;
+        }
+        if (typeof value === "object") {
+          const nestedClassName = getUniqueClassName(propNameHint);
+          buildClass(value, nestedClassName);
+          return useNullable ? `${nestedClassName}?` : nestedClassName;
+        }
+        return "object";
+      }
+
+      function buildClass(obj, className) {
+        classes.set(className, null);
+        const lines = [];
+        lines.push(`public ${typeKind} ${className}`);
+        lines.push("{");
+
+        const entries = Object.entries(obj);
+        entries.forEach(([jsonKey, val], idx) => {
+          const propName = toPascalCase(jsonKey);
+          const csType = inferType(val, propName);
+
+          if (useAttr) lines.push(`    [JsonPropertyName("${jsonKey}")]`);
+          lines.push(`    public ${csType} ${propName} { get; set; }`);
+          if (idx < entries.length - 1) lines.push("");
+        });
+
+        lines.push("}");
+        classes.set(className, lines.join("\n"));
+      }
+
+      if (Array.isArray(parsed)) {
+        const itemClass = getUniqueClassName(singularize(rootName));
+        const merged = {};
+        for (const item of parsed) {
+          if (item && typeof item === "object" && !Array.isArray(item)) {
+            for (const [k, v] of Object.entries(item)) {
+              if (!(k in merged) || merged[k] === null) merged[k] = v;
+            }
+          }
+        }
+        buildClass(merged, itemClass);
+      } else if (typeof parsed === "object" && parsed !== null) {
+        buildClass(parsed, rootName);
+      } else {
+        setStatus("Root JSON must be an object ({}) or an array of objects ([]).", "error");
+        return;
+      }
+
+      const headerLines = useAttr ? ["using System.Text.Json.Serialization;", ""] : [];
+      const output = headerLines.concat(Array.from(classes.values())).join("\n\n").replace(/\n{3,}/g, "\n\n");
+      csharpEl.value = output;
+      const unit = classes.size === 1 ? "type" : "types";
+      setStatus(`JSON → C# converted (${classes.size} ${unit} generated)`, "success");
+    }
+
+    function convertCSharpToJson() {
+      const code = csharpEl.value.trim();
+      if (!code) {
+        setStatus("C# input is empty.", "error");
+        return;
+      }
+
+      const useCamel = document.getElementById("useCamelCaseJson").checked;
+      const cleaned = code
+        .replace(/\/\/.*$/gm, "")
+        .replace(/\/\*[\s\S]*?\*\//g, "");
+
+      const typeMap = new Map();
+      const typeRegex = /\b(?:public|internal|private|protected)?\s*(?:sealed|abstract|partial)?\s*(?:class|record|struct)\s+([A-Za-z_][A-Za-z0-9_]*)[^{]*\{/g;
+
+      let match;
+      while ((match = typeRegex.exec(cleaned)) !== null) {
+        const typeName = match[1];
+        const openBraceIdx = match.index + match[0].length - 1;
+        const body = extractBlock(cleaned, openBraceIdx);
+        if (body !== null) typeMap.set(typeName, parseProperties(body));
+      }
+
+      if (typeMap.size === 0) {
+        setStatus("No valid C# class, record, or struct definition found.", "error");
+        return;
+      }
+
+      const rootNameInput = document.getElementById("rootClassName").value.trim();
+      const rootTypeName = typeMap.has(rootNameInput) ? rootNameInput : typeMap.keys().next().value;
+
+      function generateSampleValue(csType, propName, visited = new Set()) {
+        const rawType = csType.replace(/\?$/, "").trim();
+
+        const genericMatch = rawType.match(/^(?:List|IList|IEnumerable|ICollection|IReadOnlyList|IReadOnlyCollection|HashSet)<(.+)>$/);
+        if (genericMatch) return [generateSampleValue(genericMatch[1], propName, visited)];
+        if (rawType.endsWith("[]")) return [generateSampleValue(rawType.slice(0, -2), propName, visited)];
+
+        const dictMatch = rawType.match(/^(?:Dictionary|IDictionary|IReadOnlyDictionary)<[^,]+,\s*(.+)>$/);
+        if (dictMatch) return { key: generateSampleValue(dictMatch[1], propName, visited) };
+
+        switch (rawType) {
+          case "string":
+          case "String":
+            return propName.toLowerCase().includes("email") ? "user@example.com"
+                 : propName.toLowerCase().includes("url") ? "https://example.com"
+                 : `${propName}_sample`;
+          case "int":
+          case "Int32":
+          case "short":
+          case "Int16":
+          case "byte":
+          case "Byte":
+            return 0;
+          case "long":
+          case "Int64":
+          case "uint":
+          case "ulong":
+            return 1000;
+          case "float":
+          case "Single":
+          case "double":
+          case "Double":
+          case "decimal":
+          case "Decimal":
+            return 0.0;
+          case "bool":
+          case "Boolean":
+            return true;
+          case "DateTime":
+          case "DateTimeOffset":
+            return new Date().toISOString();
+          case "DateOnly":
+            return "2026-01-01";
+          case "TimeOnly":
+            return "12:00:00";
+          case "Guid":
+            return "00000000-0000-0000-0000-000000000000";
+          case "object":
+          case "Object":
+            return null;
+        }
+
+        if (typeMap.has(rawType)) {
+          if (visited.has(rawType)) return null;
+          const nextVisited = new Set(visited);
+          nextVisited.add(rawType);
+
+          const obj = {};
+          for (const prop of typeMap.get(rawType)) {
+            const key = prop.jsonName
+              ? prop.jsonName
+              : (useCamel ? toCamelCase(prop.name) : prop.name);
+            obj[key] = generateSampleValue(prop.type, prop.name, nextVisited);
+          }
+          return obj;
+        }
+
+        return null;
+      }
+
+      const resultObj = generateSampleValue(rootTypeName, rootTypeName);
+      jsonEl.value = JSON.stringify(resultObj, null, 2);
+      setStatus(`Sample JSON generated (root type: ${rootTypeName})`, "success");
+    }
+
+    function extractBlock(str, openIdx) {
+      let depth = 0;
+      for (let i = openIdx; i < str.length; i++) {
+        if (str[i] === "{") depth++;
+        else if (str[i] === "}") {
+          depth--;
+          if (depth === 0) return str.slice(openIdx + 1, i);
+        }
+      }
+      return null;
+    }
+
+    function parseProperties(body) {
+      const props = [];
+      const propRegex = /(?:\[JsonPropertyName\(\s*"([^"]+)"\s*\)\]\s*)?(?:\[[^\]]+\]\s*)*public\s+(?:virtual\s+|override\s+|required\s+|new\s+)*([A-Za-z0-9_<>\[\],\s\?]+?)\s+(@?[A-Za-z_][A-Za-z0-9_]*)\s*\{\s*get;/g;
+      let m;
+      while ((m = propRegex.exec(body)) !== null) {
+        props.push({
+          jsonName: m[1] || null,
+          type: m[2].trim(),
+          name: m[3].replace(/^@/, "")
+        });
+      }
+      return props;
+    }
+
+    function formatJson() {
+      try {
+        const obj = JSON.parse(jsonEl.value);
+        jsonEl.value = JSON.stringify(obj, null, 2);
+        setStatus("JSON formatted", "success");
+      } catch (e) {
+        setStatus("Format failed: " + e.message, "error");
+      }
+    }
+
+    async function copyText(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el.value) return;
+      try {
+        await navigator.clipboard.writeText(el.value);
+        setStatus("Copied to clipboard.", "success");
+      } catch {
+        el.select();
+        document.execCommand("copy");
+        setStatus("Copied to clipboard.", "success");
+      }
+    }
+
+    function loadSample() {
+      const sample = {
+        user_id: 1024,
+        user_name: "Junsu",
+        email: "dev@example.com",
+        is_active: true,
+        balance: 150.75,
+        created_at: "2026-12-09T13:00:00Z",
+        roles: ["Admin", "Developer"],
+        profile: {
+          nickname: "Snowy",
+          level: 42
+        },
+        sessions: [
+          {
+            session_id: "550e8400-e29b-41d4-a716-446655440000",
+            ip: "127.0.0.1"
+          }
+        ]
+      };
+      jsonEl.value = JSON.stringify(sample, null, 2);
+      convertJsonToCSharp();
+    }
+
+    loadSample();
+  </script>
+</body>
+</html>

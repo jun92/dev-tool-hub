@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>소개 (About) | Snowynight inc 개발자 도구 허브</title>
+  <meta name="description" content="Snowynight inc가 운영하는 100% 클라이언트 사이드 개발자 코드·데이터 구조 변환기 허브 소개 및 오픈소스 저장소 안내입니다." />
+  <meta name="author" content="Snowynight inc" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="canonical" href="https://devtools.syncnet.dev/about.html" />
+  <link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/about.html" />
+  <link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/about.html" />
+  <link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/about.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Snowynight inc" />
+  <meta property="og:title" content="소개 | Snowynight inc 개발자 도구 허브" />
+  <meta property="og:description" content="외부 서버 전송 없이 브라우저에서 안전하게 동작하는 개발자용 코드·데이터 구조 변환 도구 모음입니다." />
+  <meta property="og:url" content="https://devtools.syncnet.dev/about.html" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background-color: rgba(30, 41, 59, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .lang-switcher {
+      display: inline-flex;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+      line-height: 1.3;
+    }
+    .lang-btn:hover { color: var(--text); text-decoration: none; }
+    .lang-btn.active { background-color: var(--accent); color: #0f172a; }
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 44px 24px;
+      flex: 1;
+    }
+    h1 { font-size: 1.9rem; margin-bottom: 16px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.25rem; margin: 28px 0 10px; color: var(--text); }
+    p, li { color: var(--muted); font-size: 0.96rem; }
+    ul { padding-left: 20px; margin-top: 8px; }
+    li { margin-bottom: 8px; }
+    .card-box {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 20px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--panel);
+      padding: 20px 24px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .footer-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .footer-links a { color: var(--muted); }
+    .footer-links a:hover { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span>Snowynight inc</span>
+        <span class="brand-badge">Client-Side DevTools</span>
+      </a>
+      <div class="nav-right">
+        <nav class="lang-switcher" aria-label="언어 선택">
+          <a href="about.html" class="lang-btn active" aria-current="page" hreflang="ko">KO</a>
+          <a href="en/about.html" class="lang-btn" hreflang="en">EN</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h1>Snowynight inc 개발자 도구 허브 소개</h1>
+    <p>
+      <strong>Snowynight inc</strong>가 제공하는 개발자 데이터 &amp; 코드 구조 변환기 허브(<a href="https://devtools.syncnet.dev/">devtools.syncnet.dev</a>)는
+      백엔드, 게임 클라이언트/서버, 데브옵스 엔지니어가 실무에서 반복적으로 수행하는 데이터 스키마 및 DTO 변환 작업을 빠르고 안전하게 처리하기 위해 만들어졌습니다.
+    </p>
+
+    <div class="card-box">
+      <h2>제공 중인 주요 변환 도구</h2>
+      <ul>
+        <li><a href="json2csharp.html">JSON ⇄ C# DTO 양방향 변환기</a> — .NET <code>System.Text.Json</code> 어트리뷰트, <code>class</code>/<code>record</code>, Nullable 참조 타입 및 샘플 JSON 역생성 지원</li>
+        <li><a href="json2unrealustruct.html">JSON → Unreal Engine USTRUCT 생성기</a> — UE5 <code>FJsonObjectConverter</code> 호환 C++ 헤더(<code>USTRUCT</code>, <code>UPROPERTY</code>) 자동 생성 및 의존성 역순 정렬</li>
+        <li><a href="json2yml.html">YAML ⇄ JSON 양방향 변환기</a> — Kubernetes 매니페스트, Docker Compose 다중 문서(<code>---</code>) 파싱, 키 정렬 및 JSON 압축(Minify) 지원</li>
+      </ul>
+
+      <h2>보안 철학: 100% 브라우저 로컬 처리</h2>
+      <p>
+        사내 비공개 API 응답, 데이터베이스 스키마, 인프라 설정 파일을 온라인 변환기에 붙여넣을 때 발생하는 데이터 유출 우려를 원천 차단합니다.
+        본 사이트의 모든 변환 로직은 백엔드 API 호출 없이 사용자의 브라우저 메모리 내부에서만 동작합니다.
+      </p>
+
+      <h2>오픈소스 및 피드백</h2>
+      <p>
+        전체 소스 코드는 GitHub 저장소(<a href="https://github.com/jun92/dev-tool-hub" target="_blank" rel="noopener noreferrer">github.com/jun92/dev-tool-hub</a>)에 공개되어 있으며, 버그 제보나 신규 변환기 제안은 GitHub Issues를 통해 언제든 참여하실 수 있습니다.
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>© 2026 Snowynight inc. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="index.html">홈</a>
+        <a href="about.html">소개</a>
+        <a href="privacy.html">개인정보처리방침</a>
+        <a href="https://github.com/jun92/dev-tool-hub" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script src="i18n.js"></script>
+</body>
+</html>

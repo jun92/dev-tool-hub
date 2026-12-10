@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developer Data &amp; Code Structure Converters (JSON, C#, UE5 USTRUCT, YAML) | Snowynight inc</title>
+  <meta name="description" content="Free 100% client-side developer converters by Snowynight inc: JSON ⇄ C# DTO (class/record, System.Text.Json), JSON → Unreal Engine 5 USTRUCT C++ header, and YAML ⇄ JSON converter." />
+  <meta name="keywords" content="JSON to C#, C# to JSON, JSON to USTRUCT, Unreal Engine 5 JSON converter, FJsonObjectConverter, YAML to JSON, JSON to YAML, Kubernetes YAML converter, developer tools, Snowynight inc" />
+  <meta name="author" content="Snowynight inc" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="manifest" href="../site.webmanifest" />
+
+  <link rel="canonical" href="https://devtools.syncnet.dev/en/" />
+  <link rel="alternate" hreflang="ko" href="https://devtools.syncnet.dev/" />
+  <link rel="alternate" hreflang="en" href="https://devtools.syncnet.dev/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://devtools.syncnet.dev/en/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Snowynight inc" />
+  <meta property="og:title" content="Developer Data &amp; Code Structure Converters | Snowynight inc" />
+  <meta property="og:description" content="Convert JSON ⇄ C# DTO, JSON → Unreal Engine USTRUCT, and YAML ⇄ JSON locally in your browser with zero server uploads." />
+  <meta property="og:url" content="https://devtools.syncnet.dev/en/" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="ko_KR" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Developer Data &amp; Code Structure Converters | Snowynight inc" />
+  <meta name="twitter:description" content="100% client-side JSON ⇄ C#, JSON → Unreal Engine 5 USTRUCT, and YAML ⇄ JSON utilities." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://devtools.syncnet.dev/#organization",
+        "name": "Snowynight inc",
+        "url": "https://devtools.syncnet.dev/",
+        "logo": "https://devtools.syncnet.dev/favicon.svg",
+        "sameAs": [
+          "https://github.com/jun92/dev-tool-hub"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://devtools.syncnet.dev/en/#website",
+        "url": "https://devtools.syncnet.dev/en/",
+        "name": "Snowynight inc Developer Tools",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://devtools.syncnet.dev/#organization"
+        }
+      },
+      {
+        "@type": "ItemList",
+        "name": "Snowynight inc Developer Conversion Tools",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "JSON ⇄ C# DTO Bidirectional Converter",
+            "url": "https://devtools.syncnet.dev/en/json2csharp.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "JSON → Unreal Engine USTRUCT Generator",
+            "url": "https://devtools.syncnet.dev/en/json2unrealustruct.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "YAML ⇄ JSON Bidirectional Converter",
+            "url": "https://devtools.syncnet.dev/en/json2yml.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-hover: #263348;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --accent-hover: #0284c7;
+      --badge-bg: #0f172a;
+      --success: #4ade80;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    header {
+      background-color: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-info { font-size: 0.84rem; color: var(--muted); }
+
+    .github-link {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: var(--bg);
+      transition: all 0.15s ease;
+    }
+
+    .github-link:hover { color: var(--accent); border-color: var(--accent); }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      transition: all 0.15s ease;
+      display: inline-block;
+      line-height: 1.3;
+    }
+
+    .lang-btn:hover { color: var(--text); }
+    .lang-btn.active { background-color: var(--accent); color: #0f172a; }
+
+    .hero {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 44px 24px 24px;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 720px;
+      margin-bottom: 28px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .categories { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .cat-btn {
+      background-color: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cat-btn:hover { color: var(--text); border-color: var(--accent); }
+    .cat-btn.active { background-color: var(--accent); color: #0f172a; border-color: var(--accent); }
+
+    .search-box {
+      position: relative;
+      min-width: 260px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background-color: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-box input:focus { border-color: var(--accent); }
+
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+      flex: 1;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      background-color: var(--panel-hover);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .card-category {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .card-direction {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .card h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 18px; flex: 1; }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(51, 65, 85, 0.7);
+    }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .tag {
+      font-size: 0.74rem;
+      color: var(--muted);
+      background-color: var(--badge-bg);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .open-link { font-size: 0.85rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
+    .card:hover .open-link { text-decoration: underline; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      background-color: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    .info-section {
+      max-width: 1120px;
+      width: 100%;
+      margin: 16px auto 0;
+      padding: 0 24px 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .info-box {
+      background-color: rgba(30, 41, 59, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .info-box h2 { color: var(--text); font-size: 1rem; margin-bottom: 8px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--panel);
+      padding: 20px 24px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+    .footer-links a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span>Snowynight inc</span>
+        <span class="brand-badge">Client-Side DevTools</span>
+      </a>
+      <div class="nav-right">
+        <div class="nav-info">100% Local Browser Processing · No Server Upload</div>
+        <a href="https://github.com/jun92/dev-tool-hub" class="github-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <nav class="lang-switcher" aria-label="Language selector">
+          <a href="../index.html" class="lang-btn" hreflang="ko">KO</a>
+          <a href="index.html" class="lang-btn active" aria-current="page" hreflang="en">EN</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Data &amp; Code Structure Converters for Developers</h1>
+    <p>
+      Instantly convert API response payloads, cloud configuration files, Unreal Engine C++ structs, and .NET DTO models right inside your browser.
+      All JSON, YAML, and source code stays in local browser memory and is never sent to an external server.
+    </p>
+
+    <div class="filter-bar">
+      <div class="categories" id="categoryTabs"></div>
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          aria-label="Search conversion tools"
+          placeholder="Search by tool name, language, or tag (e.g., C#, UE5, YAML)..."
+        />
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="grid" id="toolGrid">
+      <a href="json2csharp.html" class="card">
+        <div>
+          <div class="card-top">
+            <span class="card-category">C# / .NET</span>
+            <span class="card-direction">JSON ⇄ C#</span>
+          </div>
+          <h2>JSON ⇄ C# DTO Bidirectional Converter</h2>
+          <p>Generate System.Text.Json C# classes or records from JSON data, and reverse-generate sample JSON payloads from C# models.</p>
+        </div>
+        <div class="card-footer">
+          <div class="tags">
+            <span class="tag">C#</span>
+            <span class="tag">.NET</span>
+            <span class="tag">System.Text.Json</span>
+            <span class="tag">DTO</span>
+            <span class="tag">Record</span>
+          </div>
+          <span class="open-link">Open →</span>
+        </div>
+      </a>
+
+      <a href="json2unrealustruct.html" class="card">
+        <div>
+          <div class="card-top">
+            <span class="card-category">Unreal / C++</span>
+            <span class="card-direction">JSON → C++ USTRUCT</span>
+          </div>
+          <h2>JSON → Unreal Engine USTRUCT Generator</h2>
+          <p>Convert HTTP API JSON responses into Unreal Engine C++ USTRUCT and UPROPERTY header code ready for FJsonObjectConverter parsing.</p>
+        </div>
+        <div class="card-footer">
+          <div class="tags">
+            <span class="tag">Unreal Engine 5</span>
+            <span class="tag">C++</span>
+            <span class="tag">USTRUCT</span>
+            <span class="tag">HttpModule</span>
+            <span class="tag">GameDev</span>
+          </div>
+          <span class="open-link">Open →</span>
+        </div>
+      </a>
+
+      <a href="json2yml.html" class="card">
+        <div>
+          <div class="card-top">
+            <span class="card-category">Data / Config</span>
+            <span class="card-direction">YAML ⇄ JSON</span>
+          </div>
+          <h2>YAML ⇄ JSON Bidirectional Converter</h2>
+          <p>Convert between multi-document (---) YAML (such as Kubernetes manifests and Docker Compose) and JSON, with formatting and minification.</p>
+        </div>
+        <div class="card-footer">
+          <div class="tags">
+            <span class="tag">YAML</span>
+            <span class="tag">JSON</span>
+            <span class="tag">Kubernetes</span>
+            <span class="tag">DevOps</span>
+            <span class="tag">Config</span>
+          </div>
+          <span class="open-link">Open →</span>
+        </div>
+      </a>
+    </div>
+  </main>
+
+  <section class="info-section">
+    <div class="info-box">
+      <h2>Privacy &amp; Security (100% Client-Side)</h2>
+      <p>
+        Every conversion utility built by Snowynight inc runs purely in JavaScript inside your web browser.
+        Paste internal API schemas, sample payloads containing auth tokens, or private game server packets with confidence—nothing is ever collected, transmitted, or stored over the network.
+      </p>
+    </div>
+    <div class="info-box">
+      <h2>Production-Ready Code Generation</h2>
+      <p>
+        Built for real-world engineering workflows: .NET <code>System.Text.Json</code> serialization attributes, Unreal Engine 5 <code>FJsonObjectConverter</code> dependency-ordered headers, and Kubernetes multi-document YAML (<code>---</code>) parsing.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div>© 2026 Snowynight inc. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/jun92/dev-tool-hub" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="../index.html" hreflang="ko">한국어</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../i18n.js"></script>
+  <script>
+    const TOOLS = [
+      {
+        id: "json-csharp",
+        title: "JSON ⇄ C# DTO Bidirectional Converter",
+        description: "Generate System.Text.Json C# classes or records from JSON data, and reverse-generate sample JSON payloads from C# models.",
+        href: "json2csharp.html",
+        category: "C# / .NET",
+        direction: "JSON ⇄ C#",
+        tags: ["C#", ".NET", "System.Text.Json", "DTO", "Record", "Class"]
+      },
+      {
+        id: "json-ue5-ustruct",
+        title: "JSON → Unreal Engine USTRUCT Generator",
+        description: "Convert HTTP API JSON responses into Unreal Engine C++ USTRUCT and UPROPERTY header code ready for FJsonObjectConverter parsing.",
+        href: "json2unrealustruct.html",
+        category: "Unreal / C++",
+        direction: "JSON → C++ USTRUCT",
+        tags: ["Unreal Engine 5", "UE5", "C++", "USTRUCT", "HttpModule", "GameDev"]
+      },
+      {
+        id: "yaml-json",
+        title: "YAML ⇄ JSON Bidirectional Converter",
+        description: "Convert between multi-document (---) YAML (such as Kubernetes manifests and Docker Compose) and JSON, with formatting and minification.",
+        href: "json2yml.html",
+        category: "Data / Config",
+        direction: "YAML ⇄ JSON",
+        tags: ["YAML", "JSON", "Kubernetes", "Docker", "DevOps", "Config"]
+      }
+    ];
+
+    const ALL_CATEGORY = "All";
+    const categoryTabsEl = document.getElementById("categoryTabs");
+    const toolGridEl = document.getElementById("toolGrid");
+    const searchInputEl = document.getElementById("searchInput");
+
+    let activeCategory = ALL_CATEGORY;
+    let searchQuery = "";
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderCategories() {
+      const categories = [ALL_CATEGORY, ...new Set(TOOLS.map(t => t.category))];
+      categoryTabsEl.innerHTML = "";
+
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat-btn" + (cat === activeCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderCategories();
+          renderTools();
+        };
+        categoryTabsEl.appendChild(btn);
+      });
+    }
+
+    function renderTools() {
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = TOOLS.filter(tool => {
+        const matchCategory = activeCategory === ALL_CATEGORY || tool.category === activeCategory;
+        if (!matchCategory) return false;
+        if (!q) return true;
+
+        const searchable = [
+          tool.title,
+          tool.description,
+          tool.category,
+          tool.direction,
+          ...(tool.tags || [])
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        toolGridEl.innerHTML = `
+          <div class="empty-state">
+            No converter tools match your search criteria.
+          </div>
+        `;
+        return;
+      }
+
+      toolGridEl.innerHTML = filtered.map(tool => `
+        <a href="${escapeHtml(tool.href)}" class="card">
+          <div>
+            <div class="card-top">
+              <span class="card-category">${escapeHtml(tool.category)}</span>
+              <span class="card-direction">${escapeHtml(tool.direction)}</span>
+            </div>
+            <h2>${escapeHtml(tool.title)}</h2>
+            <p>${escapeHtml(tool.description)}</p>
+          </div>
+          <div class="card-footer">
+            <div class="tags">
+              ${(tool.tags || []).slice(0, 5).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
+            </div>
+            <span class="open-link">Open →</span>
+          </div>
+        </a>
+      `).join("");
+    }
+
+    searchInputEl.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderTools();
+    });
+
+    renderCategories();
+  </script>
+</body>
+</html>
