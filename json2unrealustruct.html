@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSON → Unreal Engine USTRUCT 변환기</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --error: #f87171;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 12px 20px;
+      background-color: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--text);
+      border-color: transparent;
+    }
+
+    .lang-btn.active {
+      background-color: var(--accent);
+      color: #0f172a;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.85rem;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="text"], select {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    label:hover {
+      color: var(--text);
+    }
+
+    .toolbar {
+      padding: 10px 20px;
+      background-color: #162032;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background-color: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      background-color: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #fff;
+    }
+
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .status.error {
+      color: var(--error);
+    }
+
+    .status.success {
+      color: var(--success);
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background-color: var(--border);
+      overflow: hidden;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+      overflow: hidden;
+    }
+
+    .pane-header {
+      padding: 8px 16px;
+      background-color: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .pane-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pane-actions button {
+      padding: 3px 9px;
+      font-size: 0.78rem;
+    }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      background-color: var(--bg);
+      color: #e2e8f0;
+      border: none;
+      padding: 16px;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      resize: none;
+      outline: none;
+      tab-size: 4;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <a href="index.html" class="back-link" data-i18n="nav.back" data-i18n-title="nav.backTitle" title="홈으로">← StructHub</a>
+        <div class="title" data-i18n="header.title">JSON → Unreal Engine USTRUCT 생성기</div>
+      </div>
+      <div class="lang-switcher" role="group" data-i18n-aria-label="nav.langSwitcherLabel" aria-label="언어 선택">
+        <button type="button" class="lang-btn" data-lang-btn="ko" aria-pressed="true">KO</button>
+        <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="control-group">
+        <span style="color: var(--muted);" data-i18n="controls.rootStruct">루트 구조체명:</span>
+        <input type="text" id="rootStructName" value="FApiResponse" style="width: 140px;" />
+      </div>
+      <div class="control-group">
+        <span style="color: var(--muted);" data-i18n="controls.headerFile">헤더 파일명:</span>
+        <input type="text" id="headerFileName" value="ApiModels" style="width: 120px;" />
+      </div>
+      <div class="control-group">
+        <span style="color: var(--muted);" data-i18n="controls.apiMacro">API 매크로:</span>
+        <input
+          type="text"
+          id="apiMacro"
+          data-i18n-placeholder="placeholders.apiMacro"
+          placeholder="예: MYGAME_API"
+          style="width: 125px;"
+        />
+      </div>
+      <label>
+        <input type="checkbox" id="useBlueprintType" checked />
+        <span>BlueprintType</span>
+      </label>
+      <label>
+        <input type="checkbox" id="useBlueprintReadWrite" checked />
+        <span>BlueprintReadWrite</span>
+      </label>
+      <label>
+        <input type="checkbox" id="useDoubleForFloat" checked />
+        <span data-i18n="controls.useDouble">UE5 double 사용 (체크 해제 시 float)</span>
+      </label>
+      <label>
+        <input type="checkbox" id="includeHelperCode" checked />
+        <span data-i18n="controls.includeHelper">FJsonObjectConverter 파싱 예제 주석 포함</span>
+      </label>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="btn-group">
+      <button class="primary" onclick="convertJsonToUStruct()" data-i18n="actions.convert">JSON → USTRUCT 변환</button>
+      <button onclick="loadSample()" data-i18n="actions.loadSample">HTTP 응답 예제 불러오기</button>
+    </div>
+    <div id="statusMsg" class="status" data-i18n="status.ready">준비 완료</div>
+  </div>
+
+  <main>
+    <section class="pane">
+      <div class="pane-header">
+        <span>JSON Payload (HTTP Response / Request)</span>
+        <div class="pane-actions">
+          <button onclick="formatJson()" data-i18n="actions.format">포맷팅</button>
+          <button onclick="copyText('jsonInput')" data-i18n="actions.copy">복사</button>
+        </div>
+      </div>
+      <textarea
+        id="jsonInput"
+        spellcheck="false"
+        data-i18n-placeholder="placeholders.json"
+        placeholder="여기에 HTTP API JSON 응답을 입력하세요..."
+      ></textarea>
+    </section>
+
+    <section class="pane">
+      <div class="pane-header">
+        <span>Unreal Engine C++ Header (.h)</span>
+        <div class="pane-actions">
+          <button onclick="copyText('cppOutput')" data-i18n="actions.copy">복사</button>
+        </div>
+      </div>
+      <textarea
+        id="cppOutput"
+        spellcheck="false"
+        readonly
+        data-i18n-placeholder="placeholders.cpp"
+        placeholder="생성된 USTRUCT C++ 헤더 코드가 여기에 표시됩니다..."
+      ></textarea>
+    </section>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script>
+    const PAGE_I18N = {
+      ko: {
+        "meta.title": "JSON → Unreal Engine USTRUCT 변환기 — StructHub",
+        "nav.back": "← StructHub",
+        "nav.backTitle": "홈으로 돌아가기",
+        "nav.langSwitcherLabel": "언어 선택",
+        "header.title": "JSON → Unreal Engine USTRUCT 생성기",
+        "controls.rootStruct": "루트 구조체명:",
+        "controls.headerFile": "헤더 파일명:",
+        "controls.apiMacro": "API 매크로:",
+        "controls.useDouble": "UE5 double 사용 (체크 해제 시 float)",
+        "controls.includeHelper": "FJsonObjectConverter 파싱 예제 주석 포함",
+        "actions.convert": "JSON → USTRUCT 변환",
+        "actions.loadSample": "HTTP 응답 예제 불러오기",
+        "actions.format": "포맷팅",
+        "actions.copy": "복사",
+        "placeholders.apiMacro": "예: MYGAME_API",
+        "placeholders.json": "여기에 HTTP API JSON 응답을 입력하세요...",
+        "placeholders.cpp": "생성된 USTRUCT C++ 헤더 코드가 여기에 표시됩니다...",
+        "status.ready": "준비 완료",
+        "status.jsonEmpty": "JSON 입력란이 비어 있습니다.",
+        "status.jsonParseError": "JSON 파싱 오류: {msg}",
+        "status.jsonRootInvalid": "루트 JSON은 객체({}) 또는 객체 배열([])이어야 합니다.",
+        "status.convertSuccess": "USTRUCT 생성 완료 ({count}개 구조체, 의존성 역순 정렬됨)",
+        "status.formatSuccess": "JSON 포맷팅 완료",
+        "status.formatError": "포맷팅 실패: {msg}",
+        "status.copied": "클립보드에 복사되었습니다.",
+        "code.nullFallback": "// 주의: 원본 JSON 값이 null이어서 기본 타입(FString)으로 추론되었습니다.",
+        "code.helperTitle": "[참고] HttpModule + JsonUtilities 파싱 스니펫 (Build.cs에 \"HTTP\", \"Json\", \"JsonUtilities\" 추가)",
+        "code.useOutData": "// OutData 사용"
+      },
+      en: {
+        "meta.title": "JSON → Unreal Engine USTRUCT Converter — StructHub",
+        "nav.back": "← StructHub",
+        "nav.backTitle": "Back to Home",
+        "nav.langSwitcherLabel": "Language selector",
+        "header.title": "JSON → Unreal Engine USTRUCT Generator",
+        "controls.rootStruct": "Root Struct:",
+        "controls.headerFile": "Header File:",
+        "controls.apiMacro": "API Macro:",
+        "controls.useDouble": "Use UE5 double (float if unchecked)",
+        "controls.includeHelper": "Include FJsonObjectConverter parsing snippet",
+        "actions.convert": "Convert JSON → USTRUCT",
+        "actions.loadSample": "Load HTTP Sample",
+        "actions.format": "Format",
+        "actions.copy": "Copy",
+        "placeholders.apiMacro": "e.g., MYGAME_API",
+        "placeholders.json": "Enter HTTP API JSON response here...",
+        "placeholders.cpp": "Generated USTRUCT C++ header code will appear here...",
+        "status.ready": "Ready",
+        "status.jsonEmpty": "JSON input is empty.",
+        "status.jsonParseError": "JSON parse error: {msg}",
+        "status.jsonRootInvalid": "Root JSON must be an object ({}) or an array of objects ([]).",
+        "status.convertSuccess": "Generated {count} {unit} (sorted in dependency order)",
+        "status.formatSuccess": "JSON formatted",
+        "status.formatError": "Format failed: {msg}",
+        "status.copied": "Copied to clipboard.",
+        "code.nullFallback": "// Note: Original JSON value was null, so it defaulted to FString.",
+        "code.helperTitle": "[Note] HttpModule + JsonUtilities parsing snippet (add \"HTTP\", \"Json\", \"JsonUtilities\" to Build.cs)",
+        "code.useOutData": "// Use OutData"
+      }
+    };
+
+    const jsonEl = document.getElementById("jsonInput");
+    const cppEl = document.getElementById("cppOutput");
+    const statusEl = document.getElementById("statusMsg");
+    let lastStatus = { key: "status.ready", params: null, type: "normal" };
+
+    const CPP_KEYWORDS = new Set([
+      "alignas", "alignof", "and", "and_eq", "asm", "auto", "bitand", "bitor", "bool", "break",
+      "case", "catch", "char", "char8_t", "char16_t", "char32_t", "class", "compl", "concept",
+      "const", "consteval", "constexpr", "constinit", "const_cast", "continue", "co_await",
+      "co_return", "co_yield", "decltype", "default", "delete", "do", "double", "dynamic_cast",
+      "else", "enum", "explicit", "export", "extern", "false", "float", "for", "friend", "goto",
+      "if", "inline", "int", "long", "mutable", "namespace", "new", "noexcept", "not", "not_eq",
+      "nullptr", "operator", "or", "or_eq", "private", "protected", "public", "register",
+      "reinterpret_cast", "requires", "return", "short", "signed", "sizeof", "static",
+      "static_assert", "static_cast", "struct", "switch", "template", "this", "thread_local",
+      "throw", "true", "try", "typedef", "typeid", "typename", "union", "unsigned", "using",
+      "virtual", "void", "volatile", "wchar_t", "while", "xor", "xor_eq"
+    ]);
+
+    function setStatus(key, params = null, type = "normal") {
+      lastStatus = { key, params, type };
+      const resolvedParams = params && typeof params === "object" ? { ...params } : null;
+      if (resolvedParams && typeof resolvedParams.count === "number") {
+        resolvedParams.unit = resolvedParams.count === 1 ? "USTRUCT" : "USTRUCTs";
+      }
+      statusEl.textContent = SiteI18n.t(key, resolvedParams);
+      statusEl.className = "status " + (type !== "normal" ? type : "");
+    }
+
+    function toPascalCase(str) {
+      const cleaned = str
+        .replace(/[^a-zA-Z0-9_]+/g, "_")
+        .split("_")
+        .filter(Boolean)
+        .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+        .join("");
+      let name = cleaned || "Field";
+      if (/^[0-9]/.test(name)) name = "_" + name;
+      if (CPP_KEYWORDS.has(name.toLowerCase())) name = name + "Value";
+      return name;
+    }
+
+    function ensureFPrefix(name) {
+      const pascal = toPascalCase(name);
+      if (pascal.startsWith("F") && pascal.length > 1 && /[A-Z0-9_]/.test(pascal[1])) {
+        return pascal;
+      }
+      return "F" + pascal;
+    }
+
+    function singularize(name) {
+      if (name.endsWith("ies") && name.length > 3) return name.slice(0, -3) + "y";
+      if (name.endsWith("ses") && name.length > 3) return name.slice(0, -2);
+      if (name.endsWith("s") && !name.endsWith("ss") && name.length > 1) return name.slice(0, -1);
+      return name + "Item";
+    }
+
+    function convertJsonToUStruct(options = {}) {
+      const silentStatus = Boolean(options && options.silentStatus);
+      const raw = jsonEl.value.trim();
+      if (!raw) {
+        if (!silentStatus) setStatus("status.jsonEmpty", null, "error");
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        if (!silentStatus) setStatus("status.jsonParseError", { msg: e.message }, "error");
+        return;
+      }
+
+      const rootStructName = ensureFPrefix(document.getElementById("rootStructName").value.trim() || "FApiResponse");
+      const headerBaseName = (document.getElementById("headerFileName").value.trim() || "ApiModels").replace(/\.h$/i, "");
+      const apiMacroRaw = document.getElementById("apiMacro").value.trim().toUpperCase();
+      const apiMacroPart = apiMacroRaw ? `${apiMacroRaw} ` : "";
+      const useBpType = document.getElementById("useBlueprintType").checked;
+      const useBpRW = document.getElementById("useBlueprintReadWrite").checked;
+      const useDouble = document.getElementById("useDoubleForFloat").checked;
+      const includeHelper = document.getElementById("includeHelperCode").checked;
+
+      // C++에서는 하위 구조체가 상위 구조체보다 먼저 선언되어야 하므로 post-order로 수집
+      const orderedStructs = [];
+      const usedStructNames = new Set();
+
+      function getUniqueStructName(baseName) {
+        let candidate = ensureFPrefix(baseName);
+        let counter = 2;
+        while (usedStructNames.has(candidate)) {
+          candidate = ensureFPrefix(baseName) + counter++;
+        }
+        usedStructNames.add(candidate);
+        return candidate;
+      }
+
+      function getDefaultValue(ueType) {
+        if (ueType === "bool") return " = false";
+        if (ueType === "int32" || ueType === "int64") return " = 0";
+        if (ueType === "float") return " = 0.0f";
+        if (ueType === "double") return " = 0.0";
+        return "";
+      }
+
+      function inferUeType(value, propNameHint) {
+        if (value === null || value === undefined) {
+          // FJsonObjectConverter에서 매핑 실패를 피하기 위한 안전 기본 타입
+          return "FString";
+        }
+        if (typeof value === "boolean") {
+          return "bool";
+        }
+        if (typeof value === "number") {
+          if (Number.isInteger(value)) {
+            return (value > 2147483647 || value < -2147483648) ? "int64" : "int32";
+          }
+          return useDouble ? "double" : "float";
+        }
+        if (typeof value === "string") {
+          // ISO 8601 DateTime 감지 (FJsonObjectConverter는 ISO8601 문자열을 FDateTime으로 자동 파싱)
+          if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value)) {
+            return "FDateTime";
+          }
+          // FGuid는 하이픈 형식에 따라 파싱 이슈가 발생할 수 있어 FString이 범용적으로 안전함
+          return "FString";
+        }
+        if (Array.isArray(value)) {
+          if (value.length === 0) {
+            return "TArray<FString>";
+          }
+          const nonNullItems = value.filter(v => v !== null && v !== undefined);
+          if (nonNullItems.length === 0) {
+            return "TArray<FString>";
+          }
+
+          const allObjects = nonNullItems.every(v => typeof v === "object" && !Array.isArray(v));
+          if (allObjects) {
+            const merged = {};
+            for (const item of nonNullItems) {
+              for (const [k, v] of Object.entries(item)) {
+                if (!(k in merged) || merged[k] === null) {
+                  merged[k] = v;
+                }
+              }
+            }
+            const itemStructName = getUniqueStructName(singularize(propNameHint));
+            buildStruct(merged, itemStructName);
+            return `TArray<${itemStructName}>`;
+          }
+
+          const elemType = inferUeType(nonNullItems[0], singularize(propNameHint));
+          return `TArray<${elemType}>`;
+        }
+        if (typeof value === "object") {
+          const nestedStructName = getUniqueStructName(propNameHint);
+          buildStruct(value, nestedStructName);
+          return nestedStructName;
+        }
+        return "FString";
+      }
+
+      function buildStruct(obj, structName) {
+        const fields = [];
+        const entries = Object.entries(obj);
+
+        for (const [jsonKey, val] of entries) {
+          const propName = toPascalCase(jsonKey);
+          const ueType = inferUeType(val, propName);
+          const defaultInit = getDefaultValue(ueType);
+          const isNullFallback = (val === null || val === undefined);
+
+          fields.push({
+            jsonKey,
+            propName,
+            ueType,
+            defaultInit,
+            isNullFallback
+          });
+        }
+
+        const lines = [];
+        lines.push(useBpType ? "USTRUCT(BlueprintType)" : "USTRUCT()");
+        lines.push(`struct ${apiMacroPart}${structName}`);
+        lines.push("{");
+        lines.push("\tGENERATED_BODY()");
+        lines.push("");
+
+        fields.forEach((f, idx) => {
+          // FJsonObjectConverter는 대소문자 구분 없이 JSON 키와 UPROPERTY 이름을 매칭하며,
+          // JsonName 메타데이터를 명시하면 직렬화/역직렬화 의도가 명확해집니다.
+          const upropArgs = [];
+          if (useBpRW) {
+            upropArgs.push("EditAnywhere", "BlueprintReadWrite", `Category = "HTTP|DTO"`);
+          }
+          upropArgs.push(`meta = (JsonName = "${f.jsonKey}")`);
+
+          if (f.isNullFallback) {
+            lines.push(`\t${SiteI18n.t("code.nullFallback")}`);
+          }
+          lines.push(`\tUPROPERTY(${upropArgs.join(", ")})`);
+          lines.push(`\t${f.ueType} ${f.propName}${f.defaultInit};`);
+
+          if (idx < fields.length - 1) {
+            lines.push("");
+          }
+        });
+
+        lines.push("};");
+        // 자식 구조체들이 먼저 push된 후 현재 부모 구조체가 push됨 (C++ 전방 선언 불필요)
+        orderedStructs.push(lines.join("\n"));
+      }
+
+      if (Array.isArray(parsed)) {
+        const itemStructName = getUniqueStructName(singularize(rootStructName));
+        const merged = {};
+        for (const item of parsed) {
+          if (item && typeof item === "object" && !Array.isArray(item)) {
+            for (const [k, v] of Object.entries(item)) {
+              if (!(k in merged) || merged[k] === null) {
+                merged[k] = v;
+              }
+            }
+          }
+        }
+        buildStruct(merged, itemStructName);
+      } else if (typeof parsed === "object" && parsed !== null) {
+        buildStruct(parsed, rootStructName);
+      } else {
+        if (!silentStatus) setStatus("status.jsonRootInvalid", null, "error");
+        return;
+      }
+
+      const headerLines = [
+        "#pragma once",
+        "",
+        `#include "CoreMinimal.h"`,
+        `#include "${headerBaseName}.generated.h"`,
+        ""
+      ];
+
+      let finalOutput = headerLines.join("\n") + "\n" + orderedStructs.join("\n\n") + "\n";
+
+      if (includeHelper) {
+        const targetStruct = Array.isArray(parsed)
+          ? `TArray<${ensureFPrefix(singularize(rootStructName))}>`
+          : rootStructName;
+        const parseFunc = Array.isArray(parsed)
+          ? `FJsonObjectConverter::JsonArrayStringToUStruct<${ensureFPrefix(singularize(rootStructName))}>(ResponseStr, &OutData, 0, 0)`
+          : `FJsonObjectConverter::JsonObjectStringToUStruct<${rootStructName}>(ResponseStr, &OutData, 0, 0)`;
+
+        finalOutput += `
+/* ============================================================================
+ * ${SiteI18n.t("code.helperTitle")}
+ * #include "JsonObjectConverter.h"
+ *
+ * void OnHttpResponseReceived(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bConnectedSuccessfully)
+ * {
+ *     if (!bConnectedSuccessfully || !Response.IsValid() || !EHttpResponseCodes::IsOk(Response->GetResponseCode()))
+ *     {
+ *         return;
+ *     }
+ *
+ *     const FString ResponseStr = Response->GetContentAsString();
+ *     ${targetStruct} OutData;
+ *     if (${parseFunc})
+ *     {
+ *         ${SiteI18n.t("code.useOutData")}
+ *     }
+ * }
+ * ============================================================================ */
+`;
+      }
+
+      cppEl.value = finalOutput;
+      if (!silentStatus) {
+        setStatus("status.convertSuccess", { count: orderedStructs.length }, "success");
+      }
+    }
+
+    function formatJson() {
+      try {
+        const obj = JSON.parse(jsonEl.value);
+        jsonEl.value = JSON.stringify(obj, null, 2);
+        setStatus("status.formatSuccess", null, "success");
+      } catch (e) {
+        setStatus("status.formatError", { msg: e.message }, "error");
+      }
+    }
+
+    async function copyText(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el.value) return;
+      try {
+        await navigator.clipboard.writeText(el.value);
+        setStatus("status.copied", null, "success");
+      } catch {
+        el.select();
+        document.execCommand("copy");
+        setStatus("status.copied", null, "success");
+      }
+    }
+
+    function loadSample() {
+      const sample = {
+        success: true,
+        server_time: "2026-12-09T13:12:00Z",
+        data_version: 104,
+        wallet: {
+          node_id: "node_kr_01",
+          spent: 250.5,
+          balance: 1480.25,
+          currencies: [
+            {
+              code: "GOLD",
+              amount: 50000
+            },
+            {
+              code: "GEM",
+              amount: 320
+            }
+          ]
+        },
+        tags: ["ranked", "season_4"]
+      };
+      jsonEl.value = JSON.stringify(sample, null, 2);
+      convertJsonToUStruct();
+    }
+
+    SiteI18n.init({
+      translations: PAGE_I18N,
+      onChange: () => {
+        if (cppEl.value.trim()) {
+          convertJsonToUStruct({ silentStatus: true });
+        }
+        if (lastStatus) {
+          setStatus(lastStatus.key, lastStatus.params, lastStatus.type);
+        }
+      }
+    });
+
+    loadSample();
+  </script>
+</body>
+</html>

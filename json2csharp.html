@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSON ⇄ C# 양방향 변환기</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --error: #f87171;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 12px 20px;
+      background-color: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--text);
+      border-color: transparent;
+    }
+
+    .lang-btn.active {
+      background-color: var(--accent);
+      color: #0f172a;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.85rem;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="text"], select {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    label:hover {
+      color: var(--text);
+    }
+
+    .toolbar {
+      padding: 10px 20px;
+      background-color: #162032;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background-color: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      background-color: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #fff;
+    }
+
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .status.error {
+      color: var(--error);
+    }
+
+    .status.success {
+      color: var(--success);
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background-color: var(--border);
+      overflow: hidden;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+      overflow: hidden;
+    }
+
+    .pane-header {
+      padding: 8px 16px;
+      background-color: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .pane-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pane-actions button {
+      padding: 3px 9px;
+      font-size: 0.78rem;
+    }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      background-color: var(--bg);
+      color: #e2e8f0;
+      border: none;
+      padding: 16px;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      resize: none;
+      outline: none;
+      tab-size: 4;
+    }
+
+    @media (max-width: 820px) {
+      main {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <a href="index.html" class="back-link" data-i18n="nav.back" data-i18n-title="nav.backTitle" title="홈으로">← StructHub</a>
+        <div class="title" data-i18n="header.title">JSON ⇄ C# 양방향 코드 변환기</div>
+      </div>
+      <div class="lang-switcher" role="group" data-i18n-aria-label="nav.langSwitcherLabel" aria-label="언어 선택">
+        <button type="button" class="lang-btn" data-lang-btn="ko" aria-pressed="true">KO</button>
+        <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="control-group">
+        <span style="color: var(--muted);" data-i18n="controls.rootClass">루트 클래스명:</span>
+        <input type="text" id="rootClassName" value="RootObject" style="width: 120px;" />
+      </div>
+      <div class="control-group">
+        <span style="color: var(--muted);" data-i18n="controls.typeKind">타입:</span>
+        <select id="typeKind">
+          <option value="class">class</option>
+          <option value="record">record</option>
+        </select>
+      </div>
+      <label>
+        <input type="checkbox" id="useJsonPropertyName" checked />
+        <span data-i18n="controls.useJsonPropertyName">[JsonPropertyName] 추가</span>
+      </label>
+      <label>
+        <input type="checkbox" id="useNullable" checked />
+        <span data-i18n="controls.useNullable">Nullable (?) 허용</span>
+      </label>
+      <label>
+        <input type="checkbox" id="useCamelCaseJson" />
+        <span data-i18n="controls.useCamelCase">C# → JSON 시 camelCase 변환</span>
+      </label>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="btn-group">
+      <button class="primary" onclick="convertJsonToCSharp()" data-i18n="actions.jsonToCSharp">JSON → C# 변환</button>
+      <button class="primary" onclick="convertCSharpToJson()" data-i18n="actions.csharpToJson">C# → JSON 샘플 생성</button>
+      <button onclick="loadSample()" data-i18n="actions.loadSample">예제 불러오기</button>
+    </div>
+    <div id="statusMsg" class="status" data-i18n="status.ready">준비 완료</div>
+  </div>
+
+  <main>
+    <section class="pane">
+      <div class="pane-header">
+        <span>JSON</span>
+        <div class="pane-actions">
+          <button onclick="formatJson()" data-i18n="actions.format">포맷팅</button>
+          <button onclick="copyText('jsonInput')" data-i18n="actions.copy">복사</button>
+        </div>
+      </div>
+      <textarea
+        id="jsonInput"
+        spellcheck="false"
+        data-i18n-placeholder="placeholders.json"
+        placeholder="여기에 JSON 데이터를 입력하세요..."
+      ></textarea>
+    </section>
+
+    <section class="pane">
+      <div class="pane-header">
+        <span>C# DTO (System.Text.Json)</span>
+        <div class="pane-actions">
+          <button onclick="copyText('csharpInput')" data-i18n="actions.copy">복사</button>
+        </div>
+      </div>
+      <textarea
+        id="csharpInput"
+        spellcheck="false"
+        data-i18n-placeholder="placeholders.csharp"
+        placeholder="여기에 C# class 또는 record 코드를 입력하세요..."
+      ></textarea>
+    </section>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script>
+    const PAGE_I18N = {
+      ko: {
+        "meta.title": "JSON ⇄ C# 양방향 변환기 — StructHub",
+        "nav.back": "← StructHub",
+        "nav.backTitle": "홈으로 돌아가기",
+        "nav.langSwitcherLabel": "언어 선택",
+        "header.title": "JSON ⇄ C# 양방향 코드 변환기",
+        "controls.rootClass": "루트 클래스명:",
+        "controls.typeKind": "타입:",
+        "controls.useJsonPropertyName": "[JsonPropertyName] 추가",
+        "controls.useNullable": "Nullable (?) 허용",
+        "controls.useCamelCase": "C# → JSON 시 camelCase 변환",
+        "actions.jsonToCSharp": "JSON → C# 변환",
+        "actions.csharpToJson": "C# → JSON 샘플 생성",
+        "actions.loadSample": "예제 불러오기",
+        "actions.format": "포맷팅",
+        "actions.copy": "복사",
+        "placeholders.json": "여기에 JSON 데이터를 입력하세요...",
+        "placeholders.csharp": "여기에 C# class 또는 record 코드를 입력하세요...",
+        "status.ready": "준비 완료",
+        "status.jsonEmpty": "JSON 입력란이 비어 있습니다.",
+        "status.jsonParseError": "JSON 파싱 오류: {msg}",
+        "status.jsonRootInvalid": "루트 JSON은 객체({}) 또는 객체 배열([])이어야 합니다.",
+        "status.jsonToCSharpSuccess": "JSON → C# 변환 완료 ({count}개 타입 생성)",
+        "status.csharpEmpty": "C# 입력란이 비어 있습니다.",
+        "status.csharpNoTypes": "유효한 C# class, record 또는 struct 정의를 찾지 못했습니다.",
+        "status.csharpToJsonSuccess": "C# → JSON 샘플 생성 완료 (기준 타입: {rootType})",
+        "status.formatSuccess": "JSON 포맷팅 완료",
+        "status.formatError": "포맷팅 실패: {msg}",
+        "status.copied": "클립보드에 복사되었습니다."
+      },
+      en: {
+        "meta.title": "JSON ⇄ C# Bidirectional Converter — StructHub",
+        "nav.back": "← StructHub",
+        "nav.backTitle": "Back to Home",
+        "nav.langSwitcherLabel": "Language selector",
+        "header.title": "JSON ⇄ C# Bidirectional Code Converter",
+        "controls.rootClass": "Root Class:",
+        "controls.typeKind": "Type:",
+        "controls.useJsonPropertyName": "Add [JsonPropertyName]",
+        "controls.useNullable": "Allow Nullable (?)",
+        "controls.useCamelCase": "Use camelCase (C# → JSON)",
+        "actions.jsonToCSharp": "Convert JSON → C#",
+        "actions.csharpToJson": "Generate Sample JSON",
+        "actions.loadSample": "Load Sample",
+        "actions.format": "Format",
+        "actions.copy": "Copy",
+        "placeholders.json": "Enter JSON data here...",
+        "placeholders.csharp": "Enter C# class or record code here...",
+        "status.ready": "Ready",
+        "status.jsonEmpty": "JSON input is empty.",
+        "status.jsonParseError": "JSON parse error: {msg}",
+        "status.jsonRootInvalid": "Root JSON must be an object ({}) or an array of objects ([]).",
+        "status.jsonToCSharpSuccess": "JSON → C# converted ({count} {unit} generated)",
+        "status.csharpEmpty": "C# input is empty.",
+        "status.csharpNoTypes": "No valid C# class, record, or struct definition found.",
+        "status.csharpToJsonSuccess": "Sample JSON generated (root type: {rootType})",
+        "status.formatSuccess": "JSON formatted",
+        "status.formatError": "Format failed: {msg}",
+        "status.copied": "Copied to clipboard."
+      }
+    };
+
+    const jsonEl = document.getElementById("jsonInput");
+    const csharpEl = document.getElementById("csharpInput");
+    const statusEl = document.getElementById("statusMsg");
+    let lastStatus = { key: "status.ready", params: null, type: "normal" };
+
+    const CSHARP_KEYWORDS = new Set([
+      "abstract", "as", "base", "bool", "break", "byte", "case", "catch", "char", "checked",
+      "class", "const", "continue", "decimal", "default", "delegate", "do", "double", "else",
+      "enum", "event", "explicit", "extern", "false", "finally", "fixed", "float", "for",
+      "foreach", "goto", "if", "implicit", "in", "int", "interface", "internal", "is", "lock",
+      "long", "namespace", "new", "null", "object", "operator", "out", "override", "params",
+      "private", "protected", "public", "readonly", "record", "ref", "return", "sbyte", "sealed",
+      "short", "sizeof", "stackalloc", "static", "string", "struct", "switch", "this", "throw",
+      "true", "try", "typeof", "uint", "ulong", "unchecked", "unsafe", "ushort", "using",
+      "virtual", "void", "volatile", "while"
+    ]);
+
+    function setStatus(key, params = null, type = "normal") {
+      lastStatus = { key, params, type };
+      const resolvedParams = params && typeof params === "object" ? { ...params } : null;
+      if (resolvedParams && typeof resolvedParams.count === "number") {
+        resolvedParams.unit = resolvedParams.count === 1 ? "type" : "types";
+      }
+      statusEl.textContent = SiteI18n.t(key, resolvedParams);
+      statusEl.className = "status " + (type !== "normal" ? type : "");
+    }
+
+    function toPascalCase(str) {
+      const cleaned = str
+        .replace(/[^a-zA-Z0-9_]+/g, "_")
+        .split("_")
+        .filter(Boolean)
+        .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+        .join("");
+      let name = cleaned || "Property";
+      if (/^[0-9]/.test(name)) name = "_" + name;
+      if (CSHARP_KEYWORDS.has(name.toLowerCase())) name = "@" + name;
+      return name;
+    }
+
+    function toCamelCase(str) {
+      if (!str) return str;
+      return str.charAt(0).toLowerCase() + str.slice(1);
+    }
+
+    function singularize(name) {
+      if (name.endsWith("ies") && name.length > 3) return name.slice(0, -3) + "y";
+      if (name.endsWith("ses") && name.length > 3) return name.slice(0, -2);
+      if (name.endsWith("s") && !name.endsWith("ss") && name.length > 1) return name.slice(0, -1);
+      return name + "Item";
+    }
+
+    // ==========================================
+    // 1. JSON -> C# 변환 로직
+    // ==========================================
+    function convertJsonToCSharp() {
+      const raw = jsonEl.value.trim();
+      if (!raw) {
+        setStatus("status.jsonEmpty", null, "error");
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        setStatus("status.jsonParseError", { msg: e.message }, "error");
+        return;
+      }
+
+      const rootName = toPascalCase(document.getElementById("rootClassName").value.trim() || "RootObject");
+      const typeKind = document.getElementById("typeKind").value;
+      const useAttr = document.getElementById("useJsonPropertyName").checked;
+      const useNullable = document.getElementById("useNullable").checked;
+
+      const classes = new Map();
+
+      function getUniqueClassName(baseName) {
+        let candidate = toPascalCase(baseName);
+        let counter = 2;
+        while (classes.has(candidate)) {
+          candidate = toPascalCase(baseName) + counter++;
+        }
+        return candidate;
+      }
+
+      function inferType(value, propNameHint) {
+        if (value === null || value === undefined) {
+          return useNullable ? "object?" : "object";
+        }
+        if (typeof value === "boolean") return "bool";
+        if (typeof value === "number") {
+          if (Number.isInteger(value)) {
+            return (value > 2147483647 || value < -2147483648) ? "long" : "int";
+          }
+          return "double";
+        }
+        if (typeof value === "string") {
+          if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value)) return "DateTime";
+          if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) return "Guid";
+          return useNullable ? "string?" : "string";
+        }
+        if (Array.isArray(value)) {
+          if (value.length === 0) {
+            return useNullable ? "List<object>?" : "List<object>";
+          }
+          const nonNullItems = value.filter(v => v !== null && v !== undefined);
+          if (nonNullItems.length === 0) {
+            return useNullable ? "List<object?>?" : "List<object>";
+          }
+
+          const allObjects = nonNullItems.every(v => typeof v === "object" && !Array.isArray(v));
+          if (allObjects) {
+            const merged = {};
+            for (const item of nonNullItems) {
+              for (const [k, v] of Object.entries(item)) {
+                if (!(k in merged) || merged[k] === null) {
+                  merged[k] = v;
+                }
+              }
+            }
+            const itemClassName = getUniqueClassName(singularize(propNameHint));
+            buildClass(merged, itemClassName);
+            return useNullable ? `List<${itemClassName}>?` : `List<${itemClassName}>`;
+          }
+
+          const firstType = inferType(nonNullItems[0], singularize(propNameHint)).replace(/\?$/, "");
+          return useNullable ? `List<${firstType}>?` : `List<${firstType}>`;
+        }
+        if (typeof value === "object") {
+          const nestedClassName = getUniqueClassName(propNameHint);
+          buildClass(value, nestedClassName);
+          return useNullable ? `${nestedClassName}?` : nestedClassName;
+        }
+        return "object";
+      }
+
+      function buildClass(obj, className) {
+        // 순환 참조 방지용 예약 등록
+        classes.set(className, null);
+        const lines = [];
+        lines.push(`public ${typeKind} ${className}`);
+        lines.push("{");
+
+        const entries = Object.entries(obj);
+        entries.forEach(([jsonKey, val], idx) => {
+          const propName = toPascalCase(jsonKey);
+          const csType = inferType(val, propName);
+
+          if (useAttr) {
+            lines.push(`    [JsonPropertyName("${jsonKey}")]`);
+          }
+          lines.push(`    public ${csType} ${propName} { get; set; }`);
+          if (idx < entries.length - 1) lines.push("");
+        });
+
+        lines.push("}");
+        classes.set(className, lines.join("\n"));
+      }
+
+      if (Array.isArray(parsed)) {
+        const itemClass = getUniqueClassName(singularize(rootName));
+        const merged = {};
+        for (const item of parsed) {
+          if (item && typeof item === "object" && !Array.isArray(item)) {
+            for (const [k, v] of Object.entries(item)) {
+              if (!(k in merged) || merged[k] === null) merged[k] = v;
+            }
+          }
+        }
+        buildClass(merged, itemClass);
+      } else if (typeof parsed === "object" && parsed !== null) {
+        buildClass(parsed, rootName);
+      } else {
+        setStatus("status.jsonRootInvalid", null, "error");
+        return;
+      }
+
+      const headerLines = useAttr ? ["using System.Text.Json.Serialization;", ""] : [];
+      const output = headerLines.concat(Array.from(classes.values())).join("\n\n").replace(/\n{3,}/g, "\n\n");
+      csharpEl.value = output;
+      setStatus("status.jsonToCSharpSuccess", { count: classes.size }, "success");
+    }
+
+    // ==========================================
+    // 2. C# -> JSON 샘플 변환 로직
+    // ==========================================
+    function convertCSharpToJson() {
+      const code = csharpEl.value.trim();
+      if (!code) {
+        setStatus("status.csharpEmpty", null, "error");
+        return;
+      }
+
+      const useCamel = document.getElementById("useCamelCaseJson").checked;
+      const cleaned = code
+        .replace(/\/\/.*$/gm, "")
+        .replace(/\/\*[\s\S]*?\*\//g, "");
+
+      const typeMap = new Map();
+      const typeRegex = /\b(?:public|internal|private|protected)?\s*(?:sealed|abstract|partial)?\s*(?:class|record|struct)\s+([A-Za-z_][A-Za-z0-9_]*)[^{]*\{/g;
+
+      let match;
+      while ((match = typeRegex.exec(cleaned)) !== null) {
+        const typeName = match[1];
+        const openBraceIdx = match.index + match[0].length - 1;
+        const body = extractBlock(cleaned, openBraceIdx);
+        if (body !== null) {
+          typeMap.set(typeName, parseProperties(body));
+        }
+      }
+
+      if (typeMap.size === 0) {
+        setStatus("status.csharpNoTypes", null, "error");
+        return;
+      }
+
+      const rootNameInput = document.getElementById("rootClassName").value.trim();
+      const rootTypeName = typeMap.has(rootNameInput) ? rootNameInput : typeMap.keys().next().value;
+
+      function generateSampleValue(csType, propName, visited = new Set()) {
+        const rawType = csType.replace(/\?$/, "").trim();
+
+        // List<T>, IEnumerable<T>, T[] 등 컬렉션 처리
+        const genericMatch = rawType.match(/^(?:List|IList|IEnumerable|ICollection|IReadOnlyList|IReadOnlyCollection|HashSet)<(.+)>$/);
+        if (genericMatch) {
+          return [generateSampleValue(genericMatch[1], propName, visited)];
+        }
+        if (rawType.endsWith("[]")) {
+          return [generateSampleValue(rawType.slice(0, -2), propName, visited)];
+        }
+
+        // Dictionary<K, V> 처리
+        const dictMatch = rawType.match(/^(?:Dictionary|IDictionary|IReadOnlyDictionary)<[^,]+,\s*(.+)>$/);
+        if (dictMatch) {
+          return { key: generateSampleValue(dictMatch[1], propName, visited) };
+        }
+
+        // 기본 자료형 매핑
+        switch (rawType) {
+          case "string":
+          case "String":
+            return propName.toLowerCase().includes("email") ? "user@example.com"
+                 : propName.toLowerCase().includes("url") ? "https://example.com"
+                 : `${propName}_sample`;
+          case "int":
+          case "Int32":
+          case "short":
+          case "Int16":
+          case "byte":
+          case "Byte":
+            return 0;
+          case "long":
+          case "Int64":
+          case "uint":
+          case "ulong":
+            return 1000;
+          case "float":
+          case "Single":
+          case "double":
+          case "Double":
+          case "decimal":
+          case "Decimal":
+            return 0.0;
+          case "bool":
+          case "Boolean":
+            return true;
+          case "DateTime":
+          case "DateTimeOffset":
+            return new Date().toISOString();
+          case "DateOnly":
+            return "2026-01-01";
+          case "TimeOnly":
+            return "12:00:00";
+          case "Guid":
+            return "00000000-0000-0000-0000-000000000000";
+          case "object":
+          case "Object":
+            return null;
+        }
+
+        // 사용자 정의 중첩 클래스/레코드 처리
+        if (typeMap.has(rawType)) {
+          if (visited.has(rawType)) return null; // 순환 참조 방어
+          const nextVisited = new Set(visited);
+          nextVisited.add(rawType);
+
+          const obj = {};
+          for (const prop of typeMap.get(rawType)) {
+            const key = prop.jsonName
+              ? prop.jsonName
+              : (useCamel ? toCamelCase(prop.name) : prop.name);
+            obj[key] = generateSampleValue(prop.type, prop.name, nextVisited);
+          }
+          return obj;
+        }
+
+        return null;
+      }
+
+      const resultObj = generateSampleValue(rootTypeName, rootTypeName);
+      jsonEl.value = JSON.stringify(resultObj, null, 2);
+      setStatus("status.csharpToJsonSuccess", { rootType: rootTypeName }, "success");
+    }
+
+    function extractBlock(str, openIdx) {
+      let depth = 0;
+      for (let i = openIdx; i < str.length; i++) {
+        if (str[i] === "{") depth++;
+        else if (str[i] === "}") {
+          depth--;
+          if (depth === 0) return str.slice(openIdx + 1, i);
+        }
+      }
+      return null;
+    }
+
+    function parseProperties(body) {
+      const props = [];
+      // [JsonPropertyName("...")] 특성 및 public Type PropName { get; set; } 파싱
+      const propRegex = /(?:\[JsonPropertyName\(\s*"([^"]+)"\s*\)\]\s*)?(?:\[[^\]]+\]\s*)*public\s+(?:virtual\s+|override\s+|required\s+|new\s+)*([A-Za-z0-9_<>\[\],\s\?]+?)\s+(@?[A-Za-z_][A-Za-z0-9_]*)\s*\{\s*get;/g;
+      let m;
+      while ((m = propRegex.exec(body)) !== null) {
+        props.push({
+          jsonName: m[1] || null,
+          type: m[2].trim(),
+          name: m[3].replace(/^@/, "")
+        });
+      }
+      return props;
+    }
+
+    function formatJson() {
+      try {
+        const obj = JSON.parse(jsonEl.value);
+        jsonEl.value = JSON.stringify(obj, null, 2);
+        setStatus("status.formatSuccess", null, "success");
+      } catch (e) {
+        setStatus("status.formatError", { msg: e.message }, "error");
+      }
+    }
+
+    async function copyText(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el.value) return;
+      try {
+        await navigator.clipboard.writeText(el.value);
+        setStatus("status.copied", null, "success");
+      } catch {
+        el.select();
+        document.execCommand("copy");
+        setStatus("status.copied", null, "success");
+      }
+    }
+
+    function loadSample() {
+      const sample = {
+        user_id: 1024,
+        user_name: "Junsu",
+        email: "dev@example.com",
+        is_active: true,
+        balance: 150.75,
+        created_at: "2026-12-09T13:00:00Z",
+        roles: ["Admin", "Developer"],
+        profile: {
+          nickname: "Snowy",
+          level: 42
+        },
+        sessions: [
+          {
+            session_id: "550e8400-e29b-41d4-a716-446655440000",
+            ip: "127.0.0.1"
+          }
+        ]
+      };
+      jsonEl.value = JSON.stringify(sample, null, 2);
+      convertJsonToCSharp();
+    }
+
+    SiteI18n.init({
+      translations: PAGE_I18N,
+      onChange: () => {
+        if (lastStatus) {
+          setStatus(lastStatus.key, lastStatus.params, lastStatus.type);
+        }
+      }
+    });
+
+    // 초기 실행 시 예제 로드
+    loadSample();
+  </script>
+</body>
+</html>
