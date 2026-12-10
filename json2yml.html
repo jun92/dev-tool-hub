@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YAML ⇄ JSON 양방향 변환기</title>
+  <!-- js-yaml CDN (YAML 1.2 완벽 파싱/덤프 지원) -->
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --error: #f87171;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 12px 20px;
+      background-color: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--text);
+      border-color: transparent;
+    }
+
+    .lang-btn.active {
+      background-color: var(--accent);
+      color: #0f172a;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.85rem;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    label:hover {
+      color: var(--text);
+    }
+
+    .toolbar {
+      padding: 10px 20px;
+      background-color: #162032;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background-color: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      background-color: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #fff;
+    }
+
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .status.error {
+      color: var(--error);
+    }
+
+    .status.success {
+      color: var(--success);
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background-color: var(--border);
+      overflow: hidden;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+      overflow: hidden;
+    }
+
+    .pane-header {
+      padding: 8px 16px;
+      background-color: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .pane-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pane-actions button {
+      padding: 3px 9px;
+      font-size: 0.78rem;
+    }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      background-color: var(--bg);
+      color: #e2e8f0;
+      border: none;
+      padding: 16px;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      resize: none;
+      outline: none;
+      tab-size: 2;
+    }
+
+    @media (max-width: 820px) {
+      main {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <a href="index.html" class="back-link" data-i18n="nav.back" data-i18n-title="nav.backTitle" title="홈으로">← StructHub</a>
+        <div class="title" data-i18n="header.title">YAML ⇄ JSON 양방향 변환기</div>
+      </div>
+      <div class="lang-switcher" role="group" data-i18n-aria-label="nav.langSwitcherLabel" aria-label="언어 선택">
+        <button type="button" class="lang-btn" data-lang-btn="ko" aria-pressed="true">KO</button>
+        <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="control-group">
+        <span style="color: var(--muted);" data-i18n="controls.indent">들여쓰기:</span>
+        <select id="indentSize">
+          <option value="2" selected data-i18n="controls.indent2">2칸 (표준)</option>
+          <option value="4" data-i18n="controls.indent4">4칸</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <span style="color: var(--muted);" data-i18n="controls.quotes">YAML 문자열 따옴표:</span>
+        <select id="quotingType">
+          <option value="'" selected data-i18n="controls.singleQuote">작은따옴표 (')</option>
+          <option value='"' data-i18n="controls.doubleQuote">큰따옴표 (")</option>
+        </select>
+      </div>
+      <label>
+        <input type="checkbox" id="sortKeys" />
+        <span data-i18n="controls.sortKeys">키(Key) 알파벳 정렬</span>
+      </label>
+      <label>
+        <input type="checkbox" id="noRefs" checked />
+        <span data-i18n="controls.noRefs">앵커/별칭(&amp;/*) 비활성화</span>
+      </label>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="btn-group">
+      <button class="primary" onclick="convertYamlToJson()" data-i18n="actions.yamlToJson">YAML → JSON 변환</button>
+      <button class="primary" onclick="convertJsonToYaml()" data-i18n="actions.jsonToYaml">JSON → YAML 변환</button>
+      <button onclick="loadSample()" data-i18n="actions.loadSample">Kubernetes 매니페스트 예제</button>
+    </div>
+    <div id="statusMsg" class="status" data-i18n="status.ready">준비 완료</div>
+  </div>
+
+  <main>
+    <section class="pane">
+      <div class="pane-header">
+        <span>YAML</span>
+        <div class="pane-actions">
+          <button onclick="formatYaml()" data-i18n="actions.formatYaml">YAML 정리</button>
+          <button onclick="copyText('yamlInput')" data-i18n="actions.copy">복사</button>
+        </div>
+      </div>
+      <textarea
+        id="yamlInput"
+        spellcheck="false"
+        data-i18n-placeholder="placeholders.yaml"
+        placeholder="여기에 YAML 데이터를 입력하세요... (다중 문서 --- 지원)"
+      ></textarea>
+    </section>
+
+    <section class="pane">
+      <div class="pane-header">
+        <span>JSON</span>
+        <div class="pane-actions">
+          <button onclick="formatJson()" data-i18n="actions.formatJson">포맷팅</button>
+          <button onclick="minifyJson()" data-i18n="actions.minifyJson">압축 (Minify)</button>
+          <button onclick="copyText('jsonInput')" data-i18n="actions.copy">복사</button>
+        </div>
+      </div>
+      <textarea
+        id="jsonInput"
+        spellcheck="false"
+        data-i18n-placeholder="placeholders.json"
+        placeholder="여기에 JSON 데이터를 입력하세요..."
+      ></textarea>
+    </section>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script>
+    const PAGE_I18N = {
+      ko: {
+        "meta.title": "YAML ⇄ JSON 양방향 변환기 — StructHub",
+        "nav.back": "← StructHub",
+        "nav.backTitle": "홈으로 돌아가기",
+        "nav.langSwitcherLabel": "언어 선택",
+        "header.title": "YAML ⇄ JSON 양방향 변환기",
+        "controls.indent": "들여쓰기:",
+        "controls.indent2": "2칸 (표준)",
+        "controls.indent4": "4칸",
+        "controls.quotes": "YAML 문자열 따옴표:",
+        "controls.singleQuote": "작은따옴표 (')",
+        "controls.doubleQuote": "큰따옴표 (\")",
+        "controls.sortKeys": "키(Key) 알파벳 정렬",
+        "controls.noRefs": "앵커/별칭(&/*) 비활성화",
+        "actions.yamlToJson": "YAML → JSON 변환",
+        "actions.jsonToYaml": "JSON → YAML 변환",
+        "actions.loadSample": "Kubernetes 매니페스트 예제",
+        "actions.formatYaml": "YAML 정리",
+        "actions.formatJson": "포맷팅",
+        "actions.minifyJson": "압축 (Minify)",
+        "actions.copy": "복사",
+        "placeholders.yaml": "여기에 YAML 데이터를 입력하세요... (다중 문서 --- 지원)",
+        "placeholders.json": "여기에 JSON 데이터를 입력하세요...",
+        "status.ready": "준비 완료",
+        "status.libError": "js-yaml 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.",
+        "status.yamlEmpty": "YAML 입력란이 비어 있습니다.",
+        "status.yamlToJsonSuccess": "YAML → JSON 변환 완료",
+        "status.yamlToJsonMultiSuccess": "YAML → JSON 변환 완료 (다중 문서 {count}개 → 배열 변환)",
+        "status.yamlParseError": "YAML 파싱 오류: {msg}",
+        "status.jsonEmpty": "JSON 입력란이 비어 있습니다.",
+        "status.jsonToYamlSuccess": "JSON → YAML 변환 완료",
+        "status.jsonParseError": "JSON 파싱 오류: {msg}",
+        "status.yamlFormatSuccess": "YAML 포맷 정리 완료",
+        "status.yamlFormatError": "YAML 정리 실패: {msg}",
+        "status.jsonFormatSuccess": "JSON 포맷팅 완료",
+        "status.jsonFormatError": "JSON 포맷팅 실패: {msg}",
+        "status.jsonMinifySuccess": "JSON 압축(Minify) 완료",
+        "status.jsonMinifyError": "JSON 압축 실패: {msg}",
+        "status.copied": "클립보드에 복사되었습니다."
+      },
+      en: {
+        "meta.title": "YAML ⇄ JSON Bidirectional Converter — StructHub",
+        "nav.back": "← StructHub",
+        "nav.backTitle": "Back to Home",
+        "nav.langSwitcherLabel": "Language selector",
+        "header.title": "YAML ⇄ JSON Bidirectional Converter",
+        "controls.indent": "Indent:",
+        "controls.indent2": "2 spaces (default)",
+        "controls.indent4": "4 spaces",
+        "controls.quotes": "YAML Quotes:",
+        "controls.singleQuote": "Single quotes (')",
+        "controls.doubleQuote": "Double quotes (\")",
+        "controls.sortKeys": "Sort keys alphabetically",
+        "controls.noRefs": "Disable anchors/aliases (&/*)",
+        "actions.yamlToJson": "Convert YAML → JSON",
+        "actions.jsonToYaml": "Convert JSON → YAML",
+        "actions.loadSample": "Load Kubernetes Sample",
+        "actions.formatYaml": "Format YAML",
+        "actions.formatJson": "Format",
+        "actions.minifyJson": "Minify",
+        "actions.copy": "Copy",
+        "placeholders.yaml": "Enter YAML data here... (supports multi-document ---)",
+        "placeholders.json": "Enter JSON data here...",
+        "status.ready": "Ready",
+        "status.libError": "Failed to load js-yaml library. Please check your internet connection.",
+        "status.yamlEmpty": "YAML input is empty.",
+        "status.yamlToJsonSuccess": "YAML → JSON converted",
+        "status.yamlToJsonMultiSuccess": "YAML → JSON converted ({count} documents merged into array)",
+        "status.yamlParseError": "YAML parse error: {msg}",
+        "status.jsonEmpty": "JSON input is empty.",
+        "status.jsonToYamlSuccess": "JSON → YAML converted",
+        "status.jsonParseError": "JSON parse error: {msg}",
+        "status.yamlFormatSuccess": "YAML formatted",
+        "status.yamlFormatError": "YAML format failed: {msg}",
+        "status.jsonFormatSuccess": "JSON formatted",
+        "status.jsonFormatError": "JSON format failed: {msg}",
+        "status.jsonMinifySuccess": "JSON minified",
+        "status.jsonMinifyError": "JSON minify failed: {msg}",
+        "status.copied": "Copied to clipboard."
+      }
+    };
+
+    const yamlEl = document.getElementById("yamlInput");
+    const jsonEl = document.getElementById("jsonInput");
+    const statusEl = document.getElementById("statusMsg");
+    let lastStatus = { key: "status.ready", params: null, type: "normal" };
+
+    function setStatus(key, params = null, type = "normal") {
+      lastStatus = { key, params, type };
+      statusEl.textContent = SiteI18n.t(key, params);
+      statusEl.className = "status " + (type !== "normal" ? type : "");
+    }
+
+    function getIndent() {
+      return parseInt(document.getElementById("indentSize").value, 10) || 2;
+    }
+
+    function checkLibrary() {
+      if (typeof jsyaml === "undefined") {
+        setStatus("status.libError", null, "error");
+        return false;
+      }
+      return true;
+    }
+
+    function sortObjectKeys(value) {
+      if (Array.isArray(value)) {
+        return value.map(sortObjectKeys);
+      }
+      if (value !== null && typeof value === "object" && !(value instanceof Date)) {
+        return Object.keys(value)
+          .sort((a, b) => a.localeCompare(b))
+          .reduce((acc, key) => {
+            acc[key] = sortObjectKeys(value[key]);
+            return acc;
+          }, {});
+      }
+      return value;
+    }
+
+    // ==========================================
+    // 1. YAML -> JSON 변환
+    // ==========================================
+    function convertYamlToJson() {
+      if (!checkLibrary()) return;
+      const raw = yamlEl.value.trim();
+      if (!raw) {
+        setStatus("status.yamlEmpty", null, "error");
+        return;
+      }
+
+      try {
+        const docs = [];
+        jsyaml.loadAll(raw, (doc) => {
+          if (doc !== undefined) docs.push(doc);
+        });
+
+        let resultData;
+        if (docs.length === 0) {
+          resultData = null;
+        } else if (docs.length === 1) {
+          resultData = docs[0];
+        } else {
+          // 다중 문서(---)인 경우 JSON 배열로 묶어서 반환
+          resultData = docs;
+        }
+
+        if (document.getElementById("sortKeys").checked) {
+          resultData = sortObjectKeys(resultData);
+        }
+
+        jsonEl.value = JSON.stringify(resultData, null, getIndent());
+        if (docs.length > 1) {
+          setStatus("status.yamlToJsonMultiSuccess", { count: docs.length }, "success");
+        } else {
+          setStatus("status.yamlToJsonSuccess", null, "success");
+        }
+      } catch (e) {
+        setStatus("status.yamlParseError", { msg: e.message }, "error");
+      }
+    }
+
+    // ==========================================
+    // 2. JSON -> YAML 변환
+    // ==========================================
+    function convertJsonToYaml() {
+      if (!checkLibrary()) return;
+      const raw = jsonEl.value.trim();
+      if (!raw) {
+        setStatus("status.jsonEmpty", null, "error");
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        const indent = getIndent();
+        const sortKeys = document.getElementById("sortKeys").checked;
+        const noRefs = document.getElementById("noRefs").checked;
+        const quotingType = document.getElementById("quotingType").value;
+
+        const yamlStr = jsyaml.dump(parsed, {
+          indent,
+          sortKeys,
+          noRefs,
+          quotingType,
+          lineWidth: -1 // 긴 문자열 자동 줄바꿈 방지
+        });
+
+        yamlEl.value = yamlStr;
+        setStatus("status.jsonToYamlSuccess", null, "success");
+      } catch (e) {
+        setStatus("status.jsonParseError", { msg: e.message }, "error");
+      }
+    }
+
+    function formatYaml() {
+      if (!checkLibrary()) return;
+      const raw = yamlEl.value.trim();
+      if (!raw) return;
+
+      try {
+        const docs = [];
+        jsyaml.loadAll(raw, (doc) => {
+          if (doc !== undefined) docs.push(doc);
+        });
+
+        const options = {
+          indent: getIndent(),
+          sortKeys: document.getElementById("sortKeys").checked,
+          noRefs: document.getElementById("noRefs").checked,
+          quotingType: document.getElementById("quotingType").value,
+          lineWidth: -1
+        };
+
+        yamlEl.value = docs.map(d => jsyaml.dump(d, options).trim()).join("\n---\n") + "\n";
+        setStatus("status.yamlFormatSuccess", null, "success");
+      } catch (e) {
+        setStatus("status.yamlFormatError", { msg: e.message }, "error");
+      }
+    }
+
+    function formatJson() {
+      try {
+        let obj = JSON.parse(jsonEl.value);
+        if (document.getElementById("sortKeys").checked) {
+          obj = sortObjectKeys(obj);
+        }
+        jsonEl.value = JSON.stringify(obj, null, getIndent());
+        setStatus("status.jsonFormatSuccess", null, "success");
+      } catch (e) {
+        setStatus("status.jsonFormatError", { msg: e.message }, "error");
+      }
+    }
+
+    function minifyJson() {
+      try {
+        const obj = JSON.parse(jsonEl.value);
+        jsonEl.value = JSON.stringify(obj);
+        setStatus("status.jsonMinifySuccess", null, "success");
+      } catch (e) {
+        setStatus("status.jsonMinifyError", { msg: e.message }, "error");
+      }
+    }
+
+    async function copyText(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el.value) return;
+      try {
+        await navigator.clipboard.writeText(el.value);
+        setStatus("status.copied", null, "success");
+      } catch {
+        el.select();
+        document.execCommand("copy");
+        setStatus("status.copied", null, "success");
+      }
+    }
+
+    function loadSample() {
+      const sampleYaml = `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webapp-deployment
+  labels:
+    app: webapp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: webapp
+  template:
+    metadata:
+      labels:
+        app: webapp
+    spec:
+      containers:
+        - name: webapp
+          image: jaiswaladi246/k8s-demo-app:v1.0
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: mongodb-config
+            - secretRef:
+                name: mongodb-secret
+`;
+      yamlEl.value = sampleYaml;
+      convertYamlToJson();
+    }
+
+    // Tab 키 입력 시 들여쓰기 지원
+    [yamlEl, jsonEl].forEach((el) => {
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const spaces = " ".repeat(getIndent());
+          const start = el.selectionStart;
+          const end = el.selectionEnd;
+          el.value = el.value.substring(0, start) + spaces + el.value.substring(end);
+          el.selectionStart = el.selectionEnd = start + spaces.length;
+        }
+      });
+    });
+
+    SiteI18n.init({
+      translations: PAGE_I18N,
+      onChange: () => {
+        if (lastStatus) {
+          setStatus(lastStatus.key, lastStatus.params, lastStatus.type);
+        }
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", loadSample);
+  </script>
+</body>
+</html>
